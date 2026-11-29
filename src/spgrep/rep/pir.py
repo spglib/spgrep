@@ -45,19 +45,9 @@ def get_physically_irrep(
             irrep, conj_irrep, atol=atol, max_num_random_generations=max_num_random_generations
         )
 
-        # Take real or imaginary part of eigenvectors for new basis vectors
-        eigvals, eigvecs = np.linalg.eig(U)  # eigvecs[:, i] is the i-th eigenvector
-        real_eigvecs = []
-        for eigvec in np.transpose(eigvecs):
-            if not np.allclose(np.real(eigvec), 0, atol=atol):
-                real_eigvec = np.real(eigvec)
-            else:
-                real_eigvec = np.imag(eigvec)
-            real_eigvecs.append(real_eigvec / np.linalg.norm(real_eigvec))
-        S = np.array(real_eigvecs)
-
         # Square root of intertwiner
-        T = S.T @ np.diag([nroot(eigval, 2) for eigval in eigvals]) @ S
+        eigvals, S = _diagonalize_symmetric_unitary(U, atol=atol)
+        T = S @ np.diag([nroot(eigval, 2) for eigval in eigvals]) @ S.T
         assert np.allclose(T @ T, U, atol=atol), "T is not square root of intertwiner."
 
         real_irrep = np.real(np.einsum("il,klm,mj->kij", np.conj(T), irrep, T, optimize="greedy"))
@@ -72,3 +62,32 @@ def get_physically_irrep(
         real_irrep[:, dim:, dim:] = np.real(irrep)
 
     return real_irrep
+
+
+def _diagonalize_symmetric_unitary(
+    U: NDArrayComplex, atol: float = ATOL
+) -> tuple[NDArrayComplex, NDArrayFloat]:
+    """Diagonalize symmetric unitary matrix ``U`` with a real orthogonal matrix.
+
+    The real and imaginary parts of a symmetric unitary matrix are real symmetric matrices
+    that commute, so they share an orthonormal set of real eigenvectors.
+    ``np.linalg.eig(U)`` does not give them when eigenvalues of ``U`` are degenerate.
+
+    Returns
+    -------
+    eigvals: array, (dim, )
+    eigvecs: array, (dim, dim)
+        Real orthogonal matrix with ``eigvecs.T @ U @ eigvecs == np.diag(eigvals)``
+    """
+    real_eigvals, eigvecs = np.linalg.eigh(np.real(U))  # eigenvalues in ascending order
+
+    # Diagonalize the imaginary part within each eigenspace of the real part
+    boundaries = np.flatnonzero(np.diff(real_eigvals) > atol) + 1
+    blocks = []
+    for block in np.split(eigvecs, boundaries, axis=1):
+        _, mixing = np.linalg.eigh(block.T @ np.imag(U) @ block)
+        blocks.append(block @ mixing)
+    eigvecs = np.concatenate(blocks, axis=1)
+
+    eigvals = np.einsum("ji,jk,ki->i", eigvecs, U, eigvecs, optimize="greedy")
+    return eigvals, eigvecs
