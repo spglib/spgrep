@@ -1412,6 +1412,23 @@
     </span>
   </a>
   
+    <nav class="md-nav" aria-label="[Unreleased]">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#changed" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Changed
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
 </li>
       
         <li class="md-nav__item">
@@ -1494,7 +1511,7 @@
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
-  <a href="#changed" class="md-nav__link">
+  <a href="#changed_1" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
         Changed
@@ -1533,7 +1550,7 @@
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
-  <a href="#changed_1" class="md-nav__link">
+  <a href="#changed_2" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
         Changed
@@ -1561,7 +1578,7 @@
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
-  <a href="#changed_2" class="md-nav__link">
+  <a href="#changed_3" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
         Changed
@@ -1967,6 +1984,23 @@
     </span>
   </a>
   
+    <nav class="md-nav" aria-label="[Unreleased]">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#changed" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Changed
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
 </li>
       
         <li class="md-nav__item">
@@ -2049,7 +2083,7 @@
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
-  <a href="#changed" class="md-nav__link">
+  <a href="#changed_1" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
         Changed
@@ -2088,7 +2122,7 @@
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
-  <a href="#changed_1" class="md-nav__link">
+  <a href="#changed_2" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
         Changed
@@ -2116,7 +2150,7 @@
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
-  <a href="#changed_2" class="md-nav__link">
+  <a href="#changed_3" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
         Changed
@@ -2321,6 +2355,11 @@
 <p>The format is based on <a href="https://keepachangelog.com/en/1.1.0/">Keep a Changelog 1.1.0</a>,
 and this project adheres to <a href="https://semver.org/spec/v2.0.0.html">Semantic Versioning</a>.</p>
 <h2 id="unreleased">[Unreleased]<a class="headerlink" href="#unreleased" title="Permanent link">&para;</a></h2>
+<h3 id="changed">Changed<a class="headerlink" href="#changed" title="Permanent link">&para;</a></h3>
+<ul>
+<li>Require Python 3.11 or later. Python 3.10 is no longer supported (<a href="https://github.com/spglib/spgrep/issues/389">#389</a>).</li>
+<li>Add <code>moyopy&gt;=0.22</code> as a dependency. It will replace spglib as the symmetry backend (<a href="https://github.com/spglib/spgrep/issues/389">#389</a>).</li>
+</ul>
 <h2 id="v082-30-nov-2026">v0.8.2 (30 Nov. 2026)<a class="headerlink" href="#v082-30-nov-2026" title="Permanent link">&para;</a></h2>
 <h3 id="fixed">Fixed<a class="headerlink" href="#fixed" title="Permanent link">&para;</a></h3>
 <ul>
@@ -2338,7 +2377,7 @@ and this project adheres to <a href="https://semver.org/spec/v2.0.0.html">Semant
 <li>Co-representations with Wigner indicator <span class="arithmatex">\(-1\)</span> now use two identical copies of the irrep in their unitary blocks, matching the basis of their anti-unitary block. Previously the second block held the conjugated irrep.</li>
 </ul>
 <h2 id="v080-12-oct-2026">v0.8.0 (12 Oct. 2026)<a class="headerlink" href="#v080-12-oct-2026" title="Permanent link">&para;</a></h2>
-<h3 id="changed">Changed<a class="headerlink" href="#changed" title="Permanent link">&para;</a></h3>
+<h3 id="changed_1">Changed<a class="headerlink" href="#changed_1" title="Permanent link">&para;</a></h3>
 <ul>
 <li>Speed up irrep extraction from commuting matrices by using sorted eigenspaces, batched character comparisons, and matrix multiplication (<a href="https://github.com/spglib/spgrep/pull/352">#352</a>).</li>
 <li>Speed up ordinary and magnetic Cayley-table construction with batched matrix products and indexed operation lookup (<a href="https://github.com/spglib/spgrep/pull/353">#353</a>).</li>
@@ -2351,12 +2390,12 @@ and this project adheres to <a href="https://semver.org/spec/v2.0.0.html">Semant
 <li>Reproducible benchmarks for irrep extraction, Cayley tables, and public irrep calls, with a <a href="development/performance-v0.8.0.html">performance comparison against v0.7.0</a>.</li>
 </ul>
 <h2 id="v070-23-aug-2026">v0.7.0 (23 Aug. 2026)<a class="headerlink" href="#v070-23-aug-2026" title="Permanent link">&para;</a></h2>
-<h3 id="changed_1">Changed<a class="headerlink" href="#changed_1" title="Permanent link">&para;</a></h3>
+<h3 id="changed_2">Changed<a class="headerlink" href="#changed_2" title="Permanent link">&para;</a></h3>
 <ul>
 <li>Speed up point-subgroup enumeration by avoiding duplicate traversal work and replacing the thread-safe queue with <code>collections.deque</code>.</li>
 </ul>
 <h2 id="v060-27-apr-2026">v0.6.0 (27 Apr. 2026)<a class="headerlink" href="#v060-27-apr-2026" title="Permanent link">&para;</a></h2>
-<h3 id="changed_2">Changed<a class="headerlink" href="#changed_2" title="Permanent link">&para;</a></h3>
+<h3 id="changed_3">Changed<a class="headerlink" href="#changed_3" title="Permanent link">&para;</a></h3>
 <ul>
 <li>Physically irreducible representations (<code>real=True</code>) are now defined on the little group of <span class="arithmatex">\(\pm\mathbf{k}\)</span> instead of only the little group of <span class="arithmatex">\(\mathbf{k}\)</span>, following <code>docs/formulation/irreps/reality.md</code>. This fixes the output carrier for <span class="arithmatex">\(2\mathbf{k} \not\equiv \mathbf{0}\)</span> k-points. A new helper <code>get_little_group_of_pm_k</code> is available in <code>spgrep.symmetry.group</code>.</li>
 </ul>
