@@ -2,11 +2,11 @@ from __future__ import annotations
 
 import numpy as np
 import pytest
-from spglib import get_symmetry_from_database
 
 from spgrep.rep.representation import is_representation
 from spgrep.symmetry.group import get_cayley_table
 from spgrep.symmetry.tensor import apply_intrinsic_symmetry, get_symmetry_adapted_tensors
+from spgrep.utils import get_symmetry_from_hall_number
 
 
 def get_standard_basis() -> list[np.ndarray]:
@@ -100,8 +100,7 @@ def get_representation_on_symmetric_matrix(rotations: np.ndarray) -> np.ndarray:
     ],
 )
 def test_symmetric_tensor(hall_number, rank, num_expect):
-    symmetry = get_symmetry_from_database(hall_number=hall_number)
-    rotations = symmetry["rotations"]
+    rotations, _ = get_symmetry_from_hall_number(hall_number)
 
     rep = get_representation_on_symmetric_matrix(rotations)
     tensors = get_symmetry_adapted_tensors(rep, rotations, rank, real=True)
@@ -112,8 +111,7 @@ def test_symmetric_tensor(hall_number, rank, num_expect):
 
 @pytest.mark.skip()
 def test_symmetric_tensor_hexagonal_rank4():
-    symmetry = get_symmetry_from_database(hall_number=485)
-    rotations = symmetry["rotations"]
+    rotations, _ = get_symmetry_from_hall_number(485)
 
     rep = get_representation_on_symmetric_matrix(rotations)
     tensors = get_symmetry_adapted_tensors(rep, rotations, rank=4, real=True)

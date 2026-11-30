@@ -1,6 +1,6 @@
+import moyopy
 import numpy as np
 import pytest
-import spglib
 
 from spgrep.core import (
     get_crystallographic_pointgroup_spinor_irreps_from_symmetry,
@@ -262,23 +262,24 @@ def _assert_small_corep_law(
 
 
 @pytest.mark.parametrize(
-    "uni_number,hall_number,kpoint",
+    "uni_number,kpoint",
     [
         # Grey P2_1/m at a TRIM point: T and the screw do not commute up to the unsigned
         # Bloch residual, and the co-rep has Wigner indicator -1.
-        (58, 0, np.array([0.5, 0.5, 0.5])),
-        # Grey P2 at a generic in-plane k: C2z T stabilizes k, T does not.
-        (9, 4, np.array([1 / 7, 2 / 9, 0])),
+        (58, np.array([0.5, 0.5, 0.5])),
+        # Grey P2 (unique axis b) at a generic k in the plane normal to the axis:
+        # C2y T stabilizes k, T does not.
+        (9, np.array([1 / 7, 0, 2 / 9])),
         # Type-IV P_S-1: the primitive magnetic cell has the anti-translation (E, (0, 0, 1/2)) 1'.
         # https://github.com/spglib/spgrep/issues/382
-        (7, 0, np.array([0, 0, 0.5])),
+        (7, np.array([0, 0, 0.5])),
     ],
 )
-def test_magnetic_small_coreps_with_antiunitary_operations(uni_number, hall_number, kpoint):
-    group = spglib.get_magnetic_symmetry_from_database(uni_number, hall_number=hall_number)
-    rotations = group["rotations"]
-    translations = group["translations"]
-    time_reversals = group["time_reversals"]
+def test_magnetic_small_coreps_with_antiunitary_operations(uni_number, kpoint):
+    operations = moyopy.magnetic_operations_from_uni_number(uni_number)
+    rotations = np.array(operations.rotations)
+    translations = np.array(operations.translations)
+    time_reversals = np.array(operations.time_reversals, dtype=int)
 
     # An anti-unitary operation (R, t) theta maps fractional reciprocal coordinates k to -R^{-T} k.
     signs = 1 - 2 * time_reversals

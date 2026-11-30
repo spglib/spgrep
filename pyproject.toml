@@ -32,7 +32,6 @@ dependencies = [
   "hsnf>=0.3.16",
   "moyopy>=0.22",
   "numpy>=1.20.1",
-  "spglib>=2.7",
   "typing-extensions",
 ]
 optional-dependencies.dev = [
@@ -70,11 +69,12 @@ exclude-newer-package = { jupyterlab = "2026-05-02T00:00:00Z", notebook = "2026-
 [tool.ruff]
 line-length = 99
 lint.extend-select = [
-  "E",  # pycodestyle-errors
-  "F",  # pyflakes
-  "I",  # isort
+  "E",      # pycodestyle-errors
+  "F",      # pyflakes
+  "I",      # isort
+  "TID251", # banned-api
   # "D",           # pydocstyle
-  "UP", # pyupgrade
+  "UP",     # pyupgrade
 ]
 lint.extend-ignore = [
   "D100",
@@ -86,6 +86,7 @@ lint.extend-ignore = [
   "D213", # Conflict with D212
   "E501",
 ]
+lint.flake8-tidy-imports.banned-api.spglib.msg = "spgrep uses moyopy as its symmetry backend."
 
 [tool.pyproject-fmt]
 max_supported_python = "3.14"

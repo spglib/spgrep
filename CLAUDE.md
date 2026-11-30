@@ -4,9 +4,9 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Project
 
-`spgrep` is a Python library that generates irreducible representations (irreps) of crystallographic point groups and space groups on the fly from spglib symmetry data. It supports linear irreps, physically (real) irreps, projective spinor irreps, and projective irreducible co-representations (with antiunitary / time-reversal operations).
+`spgrep` is a Python library that generates irreducible representations (irreps) of crystallographic point groups and space groups on the fly from symmetry data found with moyopy. It supports linear irreps, physically (real) irreps, projective spinor irreps, and projective irreducible co-representations (with antiunitary / time-reversal operations).
 
-Python 3.11+. Runtime deps are intentionally minimal: `numpy`, `spglib`, `moyopy`, `hsnf`, `typing-extensions`.
+Python 3.11+. Runtime deps are intentionally minimal: `numpy`, `moyopy`, `hsnf`, `typing-extensions`. Importing `spglib` is banned by Ruff (`TID251`); it is still installed in the dev environment through phonopy.
 
 ## Commands
 
