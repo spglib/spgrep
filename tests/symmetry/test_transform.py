@@ -1,7 +1,7 @@
 import numpy as np
 import pytest
-from spglib import get_symmetry_dataset
 
+from spgrep._moyo import search_symmetry
 from spgrep.symmetry.transform import (
     get_centering,
     get_primitive_transformation_matrix,
@@ -14,10 +14,11 @@ from spgrep.utils import get_symmetry_from_hall_number
 def test_transformation(corundum_cell):
     # T in conventional basis
     kpoint = np.array([0, 1, 1 / 2])
-    dataset = get_symmetry_dataset(corundum_cell)
-    to_primitive = get_primitive_transformation_matrix(dataset.hall_number)
+    # R-3c (No. 167) in hexagonal axes, the setting of corundum_cell
+    conventional_rotations, conventional_translations, _, _ = search_symmetry(*corundum_cell)
+    to_primitive = get_primitive_transformation_matrix(460)
     rotations, translations, primitive_kpoint = transform_symmetry_and_kpoint(
-        to_primitive, dataset.rotations, dataset.translations, kpoint
+        to_primitive, conventional_rotations, conventional_translations, kpoint
     )
     primitive_rotations, primitive_translations, mapping = unique_primitive_symmetry(
         rotations, translations

@@ -2,7 +2,7 @@ from __future__ import annotations
 
 import numpy as np
 import pytest
-from spglib import get_magnetic_symmetry_from_database
+from moyopy import magnetic_operations_from_uni_number
 
 from spgrep.symmetry.pointgroup import pg_dataset
 from spgrep.utils import NDArrayFloat, NDArrayInt, get_symmetry_from_hall_number
@@ -61,34 +61,37 @@ def P42mnm() -> tuple[NDArrayInt, NDArrayFloat]:
 @pytest.fixture
 def P42mnm_type1() -> tuple[NDArrayInt, NDArrayFloat, NDArrayInt, NDArrayFloat]:
     # "136.495": -P 4n 2n
-    symmetry = get_magnetic_symmetry_from_database(uni_number=1155)
-    lattice = np.eye(3)
-    return symmetry["rotations"], symmetry["translations"], symmetry["time_reversals"], lattice
+    return (*_magnetic_symmetry_from_uni_number(1155), np.eye(3))
 
 
 @pytest.fixture
 def P42mnm_type2() -> tuple[NDArrayInt, NDArrayFloat, NDArrayInt, NDArrayFloat]:
     # -P 4n' 2n' (BNS number 136.498)
     # "136.496": -P 4n 2n 1'
-    symmetry = get_magnetic_symmetry_from_database(uni_number=1156)
-    lattice = np.eye(3)
-    return symmetry["rotations"], symmetry["translations"], symmetry["time_reversals"], lattice
+    return (*_magnetic_symmetry_from_uni_number(1156), np.eye(3))
 
 
 @pytest.fixture
 def P42mnm_type3() -> tuple[NDArrayInt, NDArrayFloat, NDArrayInt, NDArrayFloat]:
     # -P 4n' 2n' (BNS number 136.498)
-    symmetry = get_magnetic_symmetry_from_database(uni_number=1158)
-    lattice = np.eye(3)
-    return symmetry["rotations"], symmetry["translations"], symmetry["time_reversals"], lattice
+    return (*_magnetic_symmetry_from_uni_number(1158), np.eye(3))
 
 
 @pytest.fixture
 def bcc_type4() -> tuple[NDArrayInt, NDArrayFloat, NDArrayInt, NDArrayFloat]:
     # -P 4 2 3 1n' (BNS number 221.97)
-    symmetry = get_magnetic_symmetry_from_database(uni_number=1599)
-    lattice = np.eye(3)
-    return symmetry["rotations"], symmetry["translations"], symmetry["time_reversals"], lattice
+    return (*_magnetic_symmetry_from_uni_number(1599), np.eye(3))
+
+
+def _magnetic_symmetry_from_uni_number(
+    uni_number: int,
+) -> tuple[NDArrayInt, NDArrayFloat, NDArrayInt]:
+    operations = magnetic_operations_from_uni_number(uni_number)
+    return (
+        np.array(operations.rotations),
+        np.array(operations.translations),
+        np.array(operations.time_reversals, dtype=int),
+    )
 
 
 @pytest.fixture

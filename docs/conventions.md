@@ -13,7 +13,7 @@ operations determine the representation arrays returned by spgrep.
 ## A structure or a list of operations
 
 A structure input consists of lattice vectors, fractional positions, and integer
-species labels. spgrep uses spglib to find its symmetry operations. An operation
+species labels. spgrep uses [moyopy](https://github.com/spglib/moyo) to find its symmetry operations. An operation
 acts on a column of fractional coordinates as $x' = Rx + t$.
 The arrays `rotations` and `translations` keep the pairs $(R,t)$ in the same order.
 
