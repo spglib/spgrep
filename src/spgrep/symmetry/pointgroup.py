@@ -5,7 +5,10 @@ from __future__ import annotations
 import numpy as np
 from spglib import get_pointgroup
 
+from spgrep.rep.group import get_identity_index
 from spgrep.utils import NDArrayInt, ndarray2d_to_integer_tuple
+
+from .group import get_cayley_table
 
 # List of point groups after applying transformation matrices given by `spglib.get_pointgroup`
 # See https://github.com/spglib/spglib/issues/164
@@ -694,24 +697,101 @@ def get_pointgroup_chain_generators(prim_rotations: NDArrayInt) -> list[int]:
         Then, $G_{i}$ is normal subgroup of $G_{i-1}$ and factor group $G_{i-1}/G_{i}$ is Abelian.
     """
     pg_symbol, _, P = get_pointgroup(prim_rotations)
-    Pinv = np.linalg.inv(P)
 
     # Match given crystallographic point group with standardized ones in primitive basis.
-    order = len(prim_rotations)
     for idx, std_rotations in enumerate(pg_dataset[pg_symbol]):
-        matched = [ndarray2d_to_integer_tuple(Pinv @ r @ P) for r in prim_rotations]
+        mapping = _match_by_transformation(std_rotations, prim_rotations, P)
+        if mapping is not None:
+            return [mapping[g] for g in get_generators(pg_symbol, idx)]
 
-        success = True
-        mapping = [-1 for _ in range(order)]  # s.t. prim_rotations[mapping[i]] == std_rotations[i]
-        for i, ri in enumerate(std_rotations):
-            try:
-                j = matched.index(ri)  # type: ignore
-            except ValueError:
-                success = False
-                break
-            mapping[i] = j
-        if success:
-            generators = get_generators(pg_symbol, idx)
+    # For some bases, `spglib.get_pointgroup` returns a transformation matrix that is singular or
+    # that does not give a tabulated setting. The normal series only depends on the group
+    # structure, so any isomorphism from a tabulated point group is enough.
+    for idx, std_rotations in enumerate(pg_dataset[pg_symbol]):
+        generators = get_generators(pg_symbol, idx)
+        mapping = _match_by_isomorphism(np.array(std_rotations), generators, prim_rotations)
+        if mapping is not None:
             return [mapping[g] for g in generators]
 
     raise ValueError("Failed to match with tabulated point groups.")
+
+
+def _match_by_transformation(
+    std_rotations: list, prim_rotations: NDArrayInt, P: NDArrayInt
+) -> list[int] | None:
+    """Return ``mapping`` s.t. ``inv(P) @ prim_rotations[mapping[i]] @ P == std_rotations[i]``."""
+    if np.isclose(np.linalg.det(P), 0):
+        return None
+    Pinv = np.linalg.inv(P)
+    matched = [ndarray2d_to_integer_tuple(Pinv @ r @ P) for r in prim_rotations]
+
+    mapping = []
+    for std_rotation in std_rotations:
+        try:
+            mapping.append(matched.index(std_rotation))
+        except ValueError:
+            return None
+    return mapping
+
+
+def _match_by_isomorphism(
+    std_rotations: NDArrayInt, generators: list[int], prim_rotations: NDArrayInt
+) -> list[int] | None:
+    """Return ``mapping`` s.t. ``std_rotations[i] -> prim_rotations[mapping[i]]`` is an isomorphism.
+
+    The isomorphism preserves trace and determinant of each operation.
+    ``generators`` are indices of generators of ``std_rotations``.
+    """
+    order = len(std_rotations)
+    std_table = get_cayley_table(std_rotations)
+    table = get_cayley_table(prim_rotations)
+    std_types = _rotation_types(std_rotations)
+    types = _rotation_types(prim_rotations)
+    if sorted(std_types) != sorted(types):
+        return None
+
+    def extend(images: list[tuple[int, int]]) -> dict[int, int] | None:
+        # Extend images of generators to the subgroup they generate if it gives an isomorphism
+        mapping = {get_identity_index(std_table): get_identity_index(table)}
+        queue = list(mapping)
+        while queue:
+            i = queue.pop()
+            for generator, image in images:
+                product = std_table[i, generator]
+                product_image = table[mapping[i], image]
+                if product not in mapping:
+                    mapping[product] = product_image
+                    queue.append(product)
+                elif mapping[product] != product_image:
+                    return None
+        if len(set(mapping.values())) != len(mapping):
+            return None
+        if any(std_types[i] != types[j] for i, j in mapping.items()):
+            return None
+        return mapping
+
+    def search(images: list[tuple[int, int]]) -> dict[int, int] | None:
+        mapping = extend(images)
+        if mapping is None or len(images) == len(generators):
+            return mapping
+        # Assign generators of smaller subgroups first
+        generator = generators[-1 - len(images)]
+        for image in range(order):
+            if types[image] != std_types[generator]:
+                continue
+            found = search([*images, (generator, image)])
+            if found is not None:
+                return found
+        return None
+
+    mapping = search([])
+    if mapping is None or len(mapping) != order:
+        return None
+    return [mapping[i] for i in range(order)]
+
+
+def _rotation_types(rotations: NDArrayInt) -> list[tuple[int, int]]:
+    """Return trace and determinant of each rotation, which do not depend on basis."""
+    traces = np.trace(rotations, axis1=1, axis2=2)
+    determinants = np.around(np.linalg.det(rotations)).astype(int)
+    return [(int(trace), int(det)) for trace, det in zip(traces, determinants)]

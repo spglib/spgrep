@@ -170,6 +170,36 @@ def test_physically_irreps_of_already_real_irrep(method):
         )
 
 
+@pytest.mark.parametrize("method", [("Neto"), ("random")])
+@pytest.mark.parametrize(
+    "hall_number,to_another_basis,kpoint_std",
+    [
+        # P312: spglib.get_pointgroup returns a singular transformation matrix for this basis
+        (438, np.array([[1, -1, 0], [0, 1, 0], [0, 0, 1]]), np.array([1 / 2, 0, 0])),
+        # P2: spglib.get_pointgroup returns a transformation matrix to a non-tabulated setting
+        (3, np.array([[1, 0, 0], [0, 2, 1], [0, 3, 2]]), np.array([0, 0, 0])),
+    ],
+)
+def test_irreps_in_another_primitive_basis(method, hall_number, to_another_basis, kpoint_std):
+    # https://github.com/spglib/spgrep/issues/383
+    rotations_std, translations_std = get_symmetry_from_hall_number(hall_number)
+    rotations, translations, kpoint = transform_symmetry_and_kpoint(
+        to_another_basis, rotations_std, translations_std, kpoint_std
+    )
+
+    irreps, mapping_little_group = get_spacegroup_irreps_from_primitive_symmetry(
+        rotations, translations, kpoint, method=method
+    )
+
+    assert [irrep.shape for irrep in irreps] == [(2, 1, 1), (2, 1, 1)]
+    assert is_unique_irreps(irreps)
+    for irrep in irreps:
+        assert is_unitary(irrep)
+        assert check_spacegroup_representation(
+            rotations[mapping_little_group], translations[mapping_little_group], kpoint, irrep
+        )
+
+
 def test_kpoint_list_input_regression():
     # Regression for https://github.com/spglib/spgrep/issues/284
     # Passing kpoint as a Python list previously triggered list-concatenation
