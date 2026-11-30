@@ -5,9 +5,9 @@ from __future__ import annotations
 from typing import Literal
 
 import numpy as np
-from spglib import get_magnetic_symmetry_dataset, get_symmetry_dataset
 
 from spgrep._constants import ATOL, MAX_NUM_RANDOM_GENERATIONS, RTOL
+from spgrep._moyo import search_symmetry
 from spgrep.corep import (
     enumerate_small_corepresentations,
     enumerate_spinor_small_corepresentations,
@@ -23,11 +23,7 @@ from spgrep.symmetry.enumerate import (
 )
 from spgrep.symmetry.group import get_little_group, get_little_group_of_pm_k
 from spgrep.symmetry.pir import _realify_corep_to_real_rep, purify_real_irrep_value
-from spgrep.symmetry.transform import (
-    get_primitive_transformation_matrix,
-    transform_symmetry_and_kpoint,
-    unique_primitive_symmetry,
-)
+from spgrep.symmetry.transform import transform_symmetry_and_kpoint, unique_primitive_symmetry
 from spgrep.utils import NDArrayBool, NDArrayComplex, NDArrayFloat, NDArrayInt
 
 
@@ -73,7 +69,7 @@ def get_spacegroup_irreps(
         ``reciprocal_lattice[i, :]`` is the i-th basis vector of reciprocal lattice for ``kpoint`` without `2 * pi factor`.
         If not specified, ``reciprocal_lattice`` is set to ``np.linalg.inv(lattice).T``.
     symprec: float
-        Parameter for searching symmetry operation in Spglib
+        Tolerance in Cartesian distance for searching symmetry operations with moyopy
     rtol: float
         Relative tolerance for comparing float values
     atol: float
@@ -101,12 +97,11 @@ def get_spacegroup_irreps(
     # kpoint @ reciprocal_lattice == kpoint_conv @ dual_lattice
     kpoint_conv = kpoint @ reciprocal_lattice @ np.linalg.inv(dual_lattice)
 
-    dataset = get_symmetry_dataset(cell=(lattice, positions, numbers), symprec=symprec)
-    rotations = dataset.rotations
-    translations = dataset.translations
+    rotations, translations, _, to_primitive = search_symmetry(
+        lattice, positions, numbers, symprec=symprec
+    )
 
     # Transform to primitive
-    to_primitive = get_primitive_transformation_matrix(dataset.hall_number)
     prim_rotations, prim_translations, prim_kpoint = transform_symmetry_and_kpoint(
         to_primitive, rotations, translations, kpoint_conv
     )
@@ -472,7 +467,7 @@ def get_spacegroup_spinor_irreps(
         ``reciprocal_lattice[i, :]`` is the i-th basis vector of reciprocal lattice for ``kpoint`` without `2 * pi factor`.
         If not specified, ``reciprocal_lattice`` is set to ``np.linalg.inv(lattice).T``.
     symprec: float
-        Parameter for searching symmetry operation in Spglib
+        Tolerance in Cartesian distance for searching symmetry operations with moyopy
     rtol: float
         Relative tolerance for comparing float values
     atol: float
@@ -510,24 +505,16 @@ def get_spacegroup_spinor_irreps(
     # kpoint @ reciprocal_lattice == kpoint_conv @ dual_lattice
     kpoint_conv = kpoint @ reciprocal_lattice @ np.linalg.inv(dual_lattice)
 
-    if magmoms is None:
-        dataset = get_symmetry_dataset(cell=(lattice, positions, numbers), symprec=symprec)
-    else:
-        dataset = get_magnetic_symmetry_dataset(
-            cell=(lattice, positions, numbers, magmoms), symprec=symprec
-        )
-
-    rotations = dataset.rotations
-    translations = dataset.translations
+    rotations, translations, time_reversals, to_primitive = search_symmetry(
+        lattice, positions, numbers, magmoms, symprec=symprec
+    )
 
     # Transform to primitive
-    to_primitive = get_primitive_transformation_matrix(dataset.hall_number)
     prim_rotations, prim_translations, prim_kpoint = transform_symmetry_and_kpoint(
         to_primitive, rotations, translations, kpoint_conv
     )
     prim_lattice = to_primitive.T @ lattice  # (AP)^T = P^T @ A^T
     # mapping_to_prim: [0..num_sym) -> [0..order)
-    time_reversals = None if magmoms is None else np.asarray(dataset.time_reversals).astype(int)
     uniq_prim_rotations, uniq_prim_translations, mapping_to_prim = unique_primitive_symmetry(
         prim_rotations, prim_translations, time_reversals
     )
