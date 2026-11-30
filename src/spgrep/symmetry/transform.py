@@ -54,7 +54,9 @@ def transform_symmetry_and_kpoint(
 
 
 def unique_primitive_symmetry(
-    rotations: NDArrayInt, translations: NDArrayFloat
+    rotations: NDArrayInt,
+    translations: NDArrayFloat,
+    time_reversals: NDArrayInt | None = None,
 ) -> tuple[NDArrayInt, NDArrayFloat, list[int]]:
     """Remove duplicated symmetry operations.
 
@@ -62,6 +64,8 @@ def unique_primitive_symmetry(
     ----------
     rotations: array, (num_sym, 3, 3)
     translations: array, (num_sym, 3)
+    time_reversals: (Optional) array, (num_sym, )
+        If specified, operations with the same rotation and different time reversal are kept apart.
 
     Returns
     -------
@@ -72,23 +76,25 @@ def unique_primitive_symmetry(
         ``(unique_rotations[j], unique_translations[j])``
         where ``j = mapping_to_primitive_symmetry[i]``.
     """
-    rotations_int: list[tuple[tuple[int]]] = []
+    if time_reversals is None:
+        time_reversals = np.zeros(len(rotations), dtype=int)
 
+    keys: list[tuple[tuple[tuple[int]], int]] = []
     unique_rotations = []
     unique_translations = []
     mapping_to_primitive_symmetry = [-1 for _ in range(len(rotations))]
     for i, (rotation, translation) in enumerate(zip(rotations, translations)):
-        rotation_int = ndarray2d_to_integer_tuple(rotation)
+        key = (ndarray2d_to_integer_tuple(rotation), int(time_reversals[i]))
         try:
-            j = rotations_int.index(rotation_int)
             # Duplicated symmetry operation
-            mapping_to_primitive_symmetry[i] = j
+            j = keys.index(key)
         except ValueError:
             # New symmetry operation
+            j = len(keys)
+            keys.append(key)
             unique_rotations.append(rotation)
             unique_translations.append(np.remainder(translation, 1))
-            mapping_to_primitive_symmetry[i] = i
-            rotations_int.append(rotation_int)
+        mapping_to_primitive_symmetry[i] = j
 
     return np.array(unique_rotations), np.array(unique_translations), mapping_to_primitive_symmetry
 
