@@ -127,6 +127,48 @@ def grassmann_distance(
     return distance
 
 
+def orthonormalize_with_pivoting(
+    vectors: NDArray, atol: float, max_rank: int | None = None
+) -> NDArray:
+    """Return orthonormal vectors spanning ``vectors`` by Gram-Schmidt process with pivoting.
+
+    Each step takes the vector with the largest component out of the span of the vectors taken so
+    far. Thus, the first vector is parallel to one of ``vectors``, and dependent vectors are never
+    chosen unless nothing else remains.
+
+    Parameters
+    ----------
+    vectors: array, (k, n)
+        ``vectors[i]`` is the ``i``-th vector.
+    atol: float
+        Stop when no vector has a component larger than ``atol`` out of the span.
+    max_rank: int, optional
+        If specified, stop when ``max_rank`` vectors are taken.
+
+    Returns
+    -------
+    orthonormal: array, (rank, n)
+    """
+    if max_rank is None:
+        max_rank = min(vectors.shape)
+
+    residuals = vectors
+    orthonormal = np.zeros((0, vectors.shape[1]), dtype=vectors.dtype)
+    for _ in range(max_rank):
+        norms = np.linalg.norm(residuals, axis=1)
+        pivot = np.argmax(norms)
+        if norms[pivot] <= atol:
+            break
+        vector = residuals[pivot] / norms[pivot]
+        # Orthogonalize again because rounding errors accumulate in ``residuals``
+        vector = vector - (vector @ np.conj(orthonormal.T)) @ orthonormal
+        vector = vector / np.linalg.norm(vector)
+        orthonormal = np.concatenate([orthonormal, vector[None, :]])
+        residuals = residuals - np.outer(residuals @ np.conj(vector), vector)
+
+    return orthonormal
+
+
 def mode_dot(coeffs: NDArray, list_matrix: list[NDArray]) -> NDArray:
     """Calculate p-mode product of tensor and list of matrices.
 

@@ -7,6 +7,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+
+- `spgrep.rep.irreps.project_to_irrep` no longer selects basis functions by comparing them with a tolerance. The multiplicity is taken from characters and the basis functions are chosen by pivoting, so decomposing Kronecker products for higher-rank tensors is stable. It also returns correct partners for non-unitary representations (e.g. trigonal and hexagonal rotations in lattice coordinates) and the correct multiplicity for physically irreducible representations that are reducible over complex numbers ([#14](https://github.com/spglib/spgrep/issues/14)).
+- `spgrep.symmetry.tensor.apply_intrinsic_symmetry` returns an orthonormal basis of the symmetrized tensors instead of greedily filtering them with a fixed threshold.
+
 ## v0.8.2 (30 Nov. 2026)
 
 ### Fixed

@@ -9,7 +9,12 @@ import numpy as np
 from spgrep._constants import ATOL
 from spgrep.rep.irreps import is_equivalent_irrep, project_to_irrep
 from spgrep.rep.representation import get_character, get_direct_product
-from spgrep.utils import NDArrayComplex, NDArrayFloat, NDArrayInt, grassmann_distance
+from spgrep.utils import (
+    NDArrayComplex,
+    NDArrayFloat,
+    NDArrayInt,
+    orthonormalize_with_pivoting,
+)
 
 from .enumerate import enumerate_unitary_irreps
 
@@ -89,36 +94,31 @@ def apply_intrinsic_symmetry(
 ) -> list[NDArrayComplex] | list[NDArrayFloat]:
     """Apply symmetric group on tensors.
 
-    Note
-    ----
-    Current implementation may return wrong number of symmetrized tensors for higher rank...
+    Parameters
+    ----------
+    tensors: list of tensors with the same shape (dim, ..., dim)
+    atol: float
+        Symmetrized tensors are regarded as linearly dependent if the norm of their independent
+        component is not larger than ``atol``, where ``tensors`` are normalized in advance.
+
+    Returns
+    -------
+    sym_tensors: list of orthonormal tensors that span the symmetrized ``tensors``
     """
-    list_sym_basis = []  # type: ignore
-    for coeff in tensors:
-        rank = len(coeff.shape)
-        perms = list(permutations(range(rank)))
-        # Apply intrinsic symmetry
-        sym_tensor = np.zeros_like(coeff)
-        coeff = coeff / np.linalg.norm(coeff)
-        for perm in perms:
-            sym_tensor += np.transpose(coeff, axes=perm)
-        if np.allclose(sym_tensor, 0, atol=atol):
-            continue
-        sym_tensor /= np.linalg.norm(sym_tensor)
+    if len(tensors) == 0:
+        return []
 
-        # Store if independent to other symmetric tensors
-        if (
-            len(list_sym_basis) > 0
-            and grassmann_distance(
-                sym_tensor.reshape(1, -1), np.concatenate(list_sym_basis, axis=0)
-            )
-            < 0.5
-        ):
-            continue
-
-        list_sym_basis.append(sym_tensor.reshape(1, -1))
-
-    # Reshape tensors
-    sym_tensors = [basis.reshape(tensors[0].shape) for basis in list_sym_basis]
+    shape = tensors[0].shape
+    perms = list(permutations(range(len(shape))))
+    symmetrized = np.array(
+        [
+            sum(np.transpose(coeff, axes=perm) for perm in perms).reshape(-1)
+            / (len(perms) * np.linalg.norm(coeff))
+            for coeff in tensors
+        ]
+    )
+    sym_tensors = [
+        basis.reshape(shape) for basis in orthonormalize_with_pivoting(symmetrized, atol=atol)
+    ]
 
     return sym_tensors

@@ -7,7 +7,7 @@ import numpy as np
 
 from spgrep.utils import (
     NDArrayComplex,
-    grassmann_distance,
+    orthonormalize_with_pivoting,
 )
 
 from .representation import get_character
@@ -26,15 +26,17 @@ def project_to_irrep(
     representation: array, (order, dim, dim)
     irrep: array, (order, dim_irrep, dim_irrep)
         Unitary (projective) irrep with factor system s.t. $\mu(E, E) = 1$.
-    atol: float, default=1e-5
-        Absolute tolerance to compare basis vectors
+    atol: float, default=1e-6
+        Absolute tolerance to check the multiplicity of ``irrep`` calculated from characters
     max_num_trials: int, default=10
-        Maximum number to retry when failed to select projected basis vectors
+        No longer used. The number of basis functions is determined by characters.
 
     Returns
     -------
     basis: list of array with (irrep_dim, dim)
-        Each basis vectors are orthonormal.
+        ``basis[n][i]`` is the ``i``-th partner of the ``n``-th set of basis functions:
+        ``representation[k] @ basis[n][i] == sum(irrep[k, j, i] * basis[n][j] for j)``.
+        If ``representation`` is unitary, all the basis vectors are orthonormal.
     """
     order = irrep.shape[0]
     dim_irrep = irrep.shape[1]
@@ -45,79 +47,48 @@ def project_to_irrep(
     # Pre-compute number of independent basis vectors
     character_irrep = get_character(irrep)
     character = get_character(representation)
-    character_sum = np.sum(np.conj(character_irrep) * character)
-    if not np.isclose(character_sum, np.around(character_sum), atol=atol):
+    # One for irrep over complex numbers. Two or four for physically irrep that is reducible over
+    # complex numbers, which appears twice or four times in the inner product of characters.
+    dim_commutant = np.around(np.sum(np.abs(character_irrep) ** 2) / order).astype(int)
+    multiplicity = np.sum(np.conj(character_irrep) * character) / (order * dim_commutant)
+    if not np.isclose(multiplicity, np.around(multiplicity), atol=atol):
         warn("Inner product of characters should return an integer.")
-    num_basis = np.around(character_sum) / order
-    num_basis = np.around(np.real(num_basis)).astype(int)
+    num_basis = np.around(np.real(multiplicity)).astype(int)
     if num_basis == 0:
         return []
 
-    def _project_to_irrep(adjusted_atol):
-        count = 0
-        basis: list[NDArrayComplex] = []
-        for n in range(dim):
-            for j in range(dim_irrep):
-                # basis_nj[i, :] is the i-th basis vector forms given irrep (i = 0, ... dim_irrep-1)
-                # These basis vectors are mutually orthogonal by construction!
-                basis_nj = (
-                    dim_irrep
-                    / order
-                    * np.einsum(
-                        "ki,km->im",
-                        np.conj(irrep[:, :, j]),
-                        representation[:, :, n],
-                        optimize="greedy",
-                    )
-                )
+    # projections[i] = dim_irrep / order * sum_k conj(irrep[k, i, 0]) * representation[k]
+    projections = (
+        dim_irrep
+        / order
+        * np.einsum("ki,kmn->imn", np.conj(irrep[:, :, 0]), representation, optimize="greedy")
+    )
 
-                norms = np.linalg.norm(basis_nj, axis=1)
-                if np.any(np.isclose(norms, 0, atol=adjusted_atol)):
-                    continue
-
-                # Normalize basis vectors s.t. they are orthonormal.
-                basis_nj /= norms[:, None]
-
-                # Check if linearly independent with other basis vectors
-                # If basis_nj is not independent, Grassmann distance (min correlation) should be one.
-                # We use very rough tolerance, 0.5 to avoid numerical noises.
-                if (len(basis) > 0) and grassmann_distance(
-                    basis_nj, np.concatenate(np.array(basis), axis=0)
-                ) < 0.5:
-                    continue
-
-                basis.append(basis_nj)
-                count += 1
-
-        return basis, count
-
-    # Binary search for appropriate tolerance
-    atol_lb = 1e-10
-    atol_ub = 1e-2
-    adjusted_atol = np.clip(atol, atol_lb, atol_ub)
-    for _ in range(max_num_trials):
-        basis, count = _project_to_irrep(adjusted_atol)
-        if count == num_basis:
+    # projections[0] is idempotent and its rank is `num_basis * dim_commutant`. Each vector in its
+    # image is the first partner of some set of basis functions. Choose them one by one with
+    # pivoting instead of comparing each of them with tolerance.
+    candidates = projections[0].T
+    basis: list[NDArrayComplex] = []
+    for _ in range(num_basis):
+        norms = np.linalg.norm(candidates, axis=1)
+        pivot = np.argmax(norms)
+        if norms[pivot] <= atol:
+            warn(
+                "Inconsistent number of independent basis vectors "
+                f"(expect={num_basis}, actual={len(basis)})."
+            )
             break
-        elif count < num_basis:
-            # Tighten tolerance to compare basis vectors
-            adjusted_atol = np.sqrt(atol_lb * adjusted_atol)
-            warn(f"Tighten tolerance for projection: {adjusted_atol}")
-        else:
-            # Loosen tolerance to compare basis vectors
-            adjusted_atol = np.sqrt(atol_ub * adjusted_atol)
-            warn(f"Loosen tolerance for projection: {adjusted_atol}")
 
-    if count < num_basis:
-        warn(
-            f"Inconsistent number of independent basis vectors (expect={num_basis}, actual={count})."
-            "Try decreasing atol."
+        # The other partners are generated from the first one. They are orthonormal by
+        # construction if `representation` is unitary.
+        partners = projections @ (candidates[pivot] / norms[pivot])
+        basis.append(partners)
+
+        # Remove the first partners that the chosen basis functions already span
+        spanned = orthonormalize_with_pivoting(
+            partners @ projections[0].T, atol=atol, max_rank=dim_commutant
         )
-    elif count > num_basis:
-        warn(
-            f"Inconsistent number of independent basis vectors (expect={num_basis}, actual={count})."
-            "Try increasing atol."
-        )
+        candidates = candidates - (candidates @ np.conj(spanned.T)) @ spanned
 
     return basis
 
