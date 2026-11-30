@@ -2,8 +2,8 @@
 
 <p align="center">
   <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/spglib/spgrep/develop/docs/_static/logo-dark.svg">
-    <img alt="spgrep" src="https://raw.githubusercontent.com/spglib/spgrep/develop/docs/_static/logo.svg" width="360">
+    <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/spglib/spgrep/main/docs/_static/logo-dark.svg">
+    <img alt="spgrep" src="https://raw.githubusercontent.com/spglib/spgrep/main/docs/_static/logo.svg" width="360">
   </picture>
 </p>
 

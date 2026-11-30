@@ -62,7 +62,7 @@ docker run --rm --volume $PWD/docs/paper:/data --user $(id -u):$(id -g) --env JO
 ## Release
 
 [tagpr](https://github.com/Songmu/tagpr) maintains a release pull request after pushes
-to `develop`. Merging that pull request creates a `vX.Y.Z` tag and starts
+to `main`. Merging that pull request creates a `vX.Y.Z` tag and starts
 `.github/workflows/deploy.yml`. The deploy workflow publishes the package to PyPI,
 then creates the GitHub Release with generated release notes.
 
@@ -76,7 +76,7 @@ update a version file. The curated `docs/changelog.md` remains manually maintain
    An existing release App can be reused if its installation includes this repository.
 2. Set the Actions repository variable `TAGPR_APP_CLIENT_ID` to the App's client ID.
 3. Set the Actions repository secret `TAGPR_APP_PRIVATE_KEY` to the App's private key.
-4. Run the **Prepare release** workflow on `develop` to prepare the first release PR.
+4. Run the **Prepare release** workflow on `main` to prepare the first release PR.
 
 The workflow skips the job until `TAGPR_APP_CLIENT_ID` is set. The App token lets
 release PRs trigger CI and tags trigger the separate deploy workflow. Tags created
@@ -89,10 +89,10 @@ environment and `deploy.yml`.
 
 1. Review the release PR's proposed version. The default is a patch release.
    For a minor or major release, add `tagpr:minor` or `tagpr:major` to the release PR,
-   then rerun **Prepare release** on `develop` to refresh the proposal.
+   then rerun **Prepare release** on `main` to refresh the proposal.
    In tag-only mode, these labels determine the final version when the PR is merged.
 2. Update `docs/changelog.md` with a dated entry for that version when needed.
-   Commit the entry to the release PR branch or merge it into `develop` and let tagpr
+   Commit the entry to the release PR branch or merge it into `main` and let tagpr
    refresh the release PR.
 3. Wait for the release PR's CI to pass, then merge it.
 4. Check that **Prepare release** creates the tag and **deploy** publishes the package

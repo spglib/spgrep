@@ -30,7 +30,7 @@ uv run pytest -v --cov=spgrep --cov-report=xml tests/             # CI invocatio
 prek run --all-files                                              # lint + format + mypy
 ```
 
-CI (`.github/workflows/testing.yml`) runs the matrix over Python 3.11/3.12/3.13 and a separate strict Zensical docs build. `scripts/prepare_docs.py` renders saved notebook outputs without executing cells. Pushes to `develop` publish `site/` to `gh-pages`.
+CI (`.github/workflows/testing.yml`) runs the matrix over Python 3.11/3.12/3.13 and a separate strict Zensical docs build. `scripts/prepare_docs.py` renders saved notebook outputs without executing cells. Pushes to `main` publish `site/` to `gh-pages`.
 
 Releases are tag-driven: move `[Unreleased]` entries under a dated `## vX.Y.Z` heading in `docs/changelog.md`, then `git tag <version> && git push origin <version>`. Version is derived by `setuptools-scm`.
 
