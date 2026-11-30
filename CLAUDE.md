@@ -6,7 +6,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 `spgrep` is a Python library that generates irreducible representations (irreps) of crystallographic point groups and space groups on the fly from spglib symmetry data. It supports linear irreps, physically (real) irreps, projective spinor irreps, and projective irreducible co-representations (with antiunitary / time-reversal operations).
 
-Python 3.10+. Runtime deps are intentionally minimal: `numpy`, `spglib`, `hsnf`, `typing-extensions`.
+Python 3.11+. Runtime deps are intentionally minimal: `numpy`, `spglib`, `moyopy`, `hsnf`, `typing-extensions`.
 
 ## Commands
 
@@ -30,7 +30,7 @@ uv run pytest -v --cov=spgrep --cov-report=xml tests/             # CI invocatio
 prek run --all-files                                              # lint + format + mypy
 ```
 
-CI (`.github/workflows/testing.yml`) runs the matrix over Python 3.10/3.11/3.12/3.13 and a separate strict Zensical docs build. `scripts/prepare_docs.py` renders saved notebook outputs without executing cells. Pushes to `develop` publish `site/` to `gh-pages`.
+CI (`.github/workflows/testing.yml`) runs the matrix over Python 3.11/3.12/3.13 and a separate strict Zensical docs build. `scripts/prepare_docs.py` renders saved notebook outputs without executing cells. Pushes to `develop` publish `site/` to `gh-pages`.
 
 Releases are tag-driven: move `[Unreleased]` entries under a dated `## vX.Y.Z` heading in `docs/changelog.md`, then `git tag <version> && git push origin <version>`. Version is derived by `setuptools-scm`.
 

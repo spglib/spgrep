@@ -7,6 +7,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+
+- Require Python 3.11 or later. Python 3.10 is no longer supported ([#389](https://github.com/spglib/spgrep/issues/389)).
+- Add `moyopy>=0.22` as a dependency. It will replace spglib as the symmetry backend ([#389](https://github.com/spglib/spgrep/issues/389)).
+
 ## v0.8.2 (30 Nov. 2026)
 
 ### Fixed
