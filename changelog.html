@@ -2382,10 +2382,13 @@ and this project adheres to <a href="https://semver.org/spec/v2.0.0.html">Semant
 <li>Require Python 3.11 or later. Python 3.10 is no longer supported (<a href="https://github.com/spglib/spgrep/issues/389">#389</a>).</li>
 <li>Add <code>moyopy&gt;=0.22</code> as a dependency. It will replace spglib as the symmetry backend (<a href="https://github.com/spglib/spgrep/issues/389">#389</a>).</li>
 <li><code>get_pointgroup_chain_generators</code> identifies the point group with <code>moyopy.PointGroup</code> instead of <code>spglib.get_pointgroup</code>. The new table <code>spgrep.symmetry.pointgroup.arithmetic_crystal_classes</code> maps each of the 73 arithmetic crystal classes to a tabulated point group (<a href="https://github.com/spglib/spgrep/issues/389">#389</a>).</li>
+<li><code>spgrep.utils.get_symmetry_from_hall_number</code> and <code>spgrep.symmetry.transform.get_primitive_transformation_matrix</code> read moyopy's Hall-symbol database instead of spglib's. <code>get_symmetry_from_hall_number</code> returns the same operations as before, in a different order for 273 of the 530 Hall numbers (<a href="https://github.com/spglib/spgrep/issues/389">#389</a>).</li>
 </ul>
 <h3 id="fixed">Fixed<a class="headerlink" href="#fixed" title="Permanent link">&para;</a></h3>
 <ul>
 <li><code>method="Neto"</code> no longer fails with <code>LinAlgError: Singular matrix</code> or <code>ValueError: Failed to match with tabulated point groups.</code> for space groups given in a primitive basis other than the conventional one (<a href="https://github.com/spglib/spgrep/issues/383">#383</a>).</li>
+<li><code>get_spacegroup_spinor_irreps</code> with <code>magmoms</code> no longer fails with <code>IndexError: boolean index did not match indexed array</code> for type-II and type-IV magnetic space groups, where an anti-linear operation shares its rotation with a linear one. <code>unique_primitive_symmetry</code> takes an optional <code>time_reversals</code> to keep such operations apart.</li>
+<li><code>get_spacegroup_irreps_from_primitive_symmetry</code> no longer fails with <code>ValueError: Given representation is not irreducible: indicator=2</code> at k-points where <span class="arithmatex">\(2\mathbf{k}\)</span> is not a reciprocal lattice vector, when translations are given with other lattice-vector offsets. <code>enumerate_small_representations</code> returns the indicator 0 at such k-points.</li>
 </ul>
 <h2 id="v082-30-nov-2026">v0.8.2 (30 Nov. 2026)<a class="headerlink" href="#v082-30-nov-2026" title="Permanent link">&para;</a></h2>
 <h3 id="fixed_1">Fixed<a class="headerlink" href="#fixed_1" title="Permanent link">&para;</a></h3>
