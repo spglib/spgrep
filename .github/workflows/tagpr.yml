@@ -2,7 +2,7 @@ name: Prepare release
 
 on:
   push:
-    branches: [develop]
+    branches: [main]
   workflow_dispatch:
 
 permissions:
@@ -14,7 +14,7 @@ concurrency:
 
 jobs:
   tagpr:
-    if: github.ref == 'refs/heads/develop' && vars.TAGPR_APP_CLIENT_ID != ''
+    if: github.ref == 'refs/heads/main' && vars.TAGPR_APP_CLIENT_ID != ''
     runs-on: ubuntu-latest
     steps:
       - uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0

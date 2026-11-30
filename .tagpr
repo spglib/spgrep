@@ -1,5 +1,5 @@
 [tagpr]
-    releaseBranch = develop
+    releaseBranch = main
     vPrefix = true
     versionFile = -
     changelog = false

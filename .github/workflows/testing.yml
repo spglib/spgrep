@@ -2,9 +2,9 @@ name: testing
 
 on:
   push:
-    branches: [develop, rc]
+    branches: [main, rc]
   pull_request:
-    branches: [develop]
+    branches: [main]
 
 env:
   PYTHON_VERSION: "3.13"
@@ -74,7 +74,7 @@ jobs:
         uv run python scripts/prepare_docs.py
         uv run zensical build --clean --strict
     - name: Create docs deployment token
-      if: ${{ github.event_name == 'push' && github.ref == 'refs/heads/develop' }}
+      if: ${{ github.event_name == 'push' && github.ref == 'refs/heads/main' }}
       uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
       id: docs-token
       with:
@@ -82,7 +82,7 @@ jobs:
         private-key: ${{ secrets.TAGPR_APP_PRIVATE_KEY }}
         permission-contents: write
     - name: Deploy
-      if: ${{ github.event_name == 'push' && github.ref == 'refs/heads/develop' }}
+      if: ${{ github.event_name == 'push' && github.ref == 'refs/heads/main' }}
       uses: peaceiris/actions-gh-pages@84c30a85c19949d7eee79c4ff27748b70285e453 # v4
       with:
         github_token: ${{ steps.docs-token.outputs.token }}
