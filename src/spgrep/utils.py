@@ -5,8 +5,8 @@ from __future__ import annotations
 from typing import Any, Literal, TypeAlias
 
 import numpy as np
+from moyopy import HallSymbolEntry, Setting, operations_from_number
 from numpy.typing import NDArray
-from spglib import get_symmetry_from_database
 
 NDArrayBool: TypeAlias = NDArray[np.bool_]
 NDArrayInt: TypeAlias = NDArray[np.int_]
@@ -39,10 +39,10 @@ def get_symmetry_from_hall_number(hall_number: int) -> tuple[NDArrayInt, NDArray
     rotations: (num_syms, 3, 3)
     translations: (num_syms, 3)
     """
-    symmetry = get_symmetry_from_database(hall_number)
-    rotations = symmetry["rotations"]
-    translations = symmetry["translations"]
-    return rotations, translations
+    operations = operations_from_number(
+        HallSymbolEntry(hall_number).number, setting=Setting.hall_number(hall_number)
+    )
+    return np.array(operations.rotations), np.array(operations.translations)
 
 
 def is_prime(n: int) -> bool:
