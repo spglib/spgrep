@@ -268,6 +268,9 @@ def _assert_small_corep_law(
         (58, 0, np.array([0.5, 0.5, 0.5])),
         # Grey P2 at a generic in-plane k: C2z T stabilizes k, T does not.
         (9, 4, np.array([1 / 7, 2 / 9, 0])),
+        # Type-IV P_S-1: the primitive magnetic cell has the anti-translation (E, (0, 0, 1/2)) 1'.
+        # https://github.com/spglib/spgrep/issues/382
+        (7, 0, np.array([0, 0, 0.5])),
     ],
 )
 def test_magnetic_small_coreps_with_antiunitary_operations(uni_number, hall_number, kpoint):

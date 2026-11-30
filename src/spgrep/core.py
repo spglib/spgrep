@@ -687,7 +687,14 @@ def get_spacegroup_spinor_irreps_from_primitive_symmetry(
         kpoint = np.asarray(kpoint, dtype=float)
 
     # Sanity check to use primitive cell
-    for rotation, translation in zip(rotations, translations):
+    # An anti-translation (E, t)1' of a type-IV magnetic space group is not a centring translation
+    if time_reversals is None:
+        is_unitary_operation = np.ones(len(rotations), dtype=bool)
+    else:
+        is_unitary_operation = np.asarray(time_reversals) == 0
+    for rotation, translation in zip(
+        rotations[is_unitary_operation], translations[is_unitary_operation]
+    ):
         if np.allclose(rotation, np.eye(3), rtol=rtol, atol=atol) and not np.allclose(
             translation, 0, atol=atol
         ):
