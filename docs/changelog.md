@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## v0.8.2 (30 Nov. 2026)
+
 ### Fixed
 
 - Physically irreducible representations no longer fail with `AssertionError: T is not square root of intertwiner.` when the complex irrep is already real, as for Pnnn at $\mathbf{k} = (0, 0, 1/2)$ with `method="Neto"` ([#381](https://github.com/spglib/spgrep/issues/381)).
