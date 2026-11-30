@@ -27,7 +27,7 @@ and crystallographic point groups from crystal structures or symmetry operations
 
 ## Start a calculation
 
-Install the package with Python 3.10 or later:
+Install the package with Python 3.11 or later:
 
 ```shell
 python -m pip install spgrep
