@@ -49,12 +49,14 @@ def search_symmetry(
         For a magnetic structure, the lattice of the primitive cell consists of
         the translations without time reversal.
     """
+    # The operations and ``to_primitive`` refer to the given cell, so the Cartesian orientation
+    # of moyopy's standardized cells is not needed (``rotate_basis=False``).
     basis = np.asarray(lattice, dtype=float).tolist()
     positions = np.asarray(positions, dtype=float).tolist()
     numbers = np.asarray(numbers, dtype=int).tolist()
 
     if magmoms is None:
-        dataset = MoyoDataset(Cell(basis, positions, numbers), symprec=symprec)
+        dataset = MoyoDataset(Cell(basis, positions, numbers), symprec=symprec, rotate_basis=False)
         return (
             np.array(dataset.operations.rotations, dtype=int),
             np.array(dataset.operations.translations, dtype=float),
@@ -66,12 +68,15 @@ def search_symmetry(
     magnetic_dataset: MoyoCollinearMagneticDataset | MoyoNonCollinearMagneticDataset
     if magmoms.ndim == 1:
         magnetic_dataset = MoyoCollinearMagneticDataset(
-            CollinearMagneticCell(basis, positions, numbers, magmoms.tolist()), symprec=symprec
+            CollinearMagneticCell(basis, positions, numbers, magmoms.tolist()),
+            symprec=symprec,
+            rotate_basis=False,
         )
     else:
         magnetic_dataset = MoyoNonCollinearMagneticDataset(
             NonCollinearMagneticCell(basis, positions, numbers, magmoms.tolist()),
             symprec=symprec,
+            rotate_basis=False,
         )
     operations = magnetic_dataset.magnetic_operations
     return (
