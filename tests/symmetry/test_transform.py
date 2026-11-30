@@ -8,6 +8,7 @@ from spgrep.symmetry.transform import (
     transform_symmetry_and_kpoint,
     unique_primitive_symmetry,
 )
+from spgrep.utils import get_symmetry_from_hall_number
 
 
 def test_transformation(corundum_cell):
@@ -42,3 +43,20 @@ def test_transformation(corundum_cell):
 )
 def test_get_centering(hall_symbol, expect):
     assert get_centering(hall_symbol) == expect
+
+
+def test_primitive_transformation_matrix_for_all_hall_numbers():
+    for hall_number in range(1, 531):
+        rotations, translations = get_symmetry_from_hall_number(hall_number)
+        to_primitive = get_primitive_transformation_matrix(hall_number)
+
+        # Rotations are integer matrices in a basis of the lattice
+        transformed = np.linalg.inv(to_primitive) @ rotations @ to_primitive
+        assert np.allclose(transformed, np.around(transformed))
+
+        # Every operation of the primitive cell appears once per centering translation
+        primitive_rotations, _, _ = unique_primitive_symmetry(
+            *transform_symmetry_and_kpoint(to_primitive, rotations, translations, np.zeros(3))[:2]
+        )
+        num_centerings = np.around(1 / np.linalg.det(to_primitive))
+        assert len(rotations) == num_centerings * len(primitive_rotations)

@@ -5,7 +5,7 @@ from __future__ import annotations
 from typing import Literal
 
 import numpy as np
-from spglib import get_spacegroup_type
+from moyopy import HallSymbolEntry
 
 from spgrep.utils import NDArrayFloat, NDArrayInt, ndarray2d_to_integer_tuple
 
@@ -54,7 +54,9 @@ def transform_symmetry_and_kpoint(
 
 
 def unique_primitive_symmetry(
-    rotations: NDArrayInt, translations: NDArrayFloat
+    rotations: NDArrayInt,
+    translations: NDArrayFloat,
+    time_reversals: NDArrayInt | None = None,
 ) -> tuple[NDArrayInt, NDArrayFloat, list[int]]:
     """Remove duplicated symmetry operations.
 
@@ -62,6 +64,8 @@ def unique_primitive_symmetry(
     ----------
     rotations: array, (num_sym, 3, 3)
     translations: array, (num_sym, 3)
+    time_reversals: (Optional) array, (num_sym, )
+        If specified, operations with the same rotation and different time reversal are kept apart.
 
     Returns
     -------
@@ -72,23 +76,25 @@ def unique_primitive_symmetry(
         ``(unique_rotations[j], unique_translations[j])``
         where ``j = mapping_to_primitive_symmetry[i]``.
     """
-    rotations_int: list[tuple[tuple[int]]] = []
+    if time_reversals is None:
+        time_reversals = np.zeros(len(rotations), dtype=int)
 
+    keys: list[tuple[tuple[tuple[int]], int]] = []
     unique_rotations = []
     unique_translations = []
     mapping_to_primitive_symmetry = [-1 for _ in range(len(rotations))]
     for i, (rotation, translation) in enumerate(zip(rotations, translations)):
-        rotation_int = ndarray2d_to_integer_tuple(rotation)
+        key = (ndarray2d_to_integer_tuple(rotation), int(time_reversals[i]))
         try:
-            j = rotations_int.index(rotation_int)
             # Duplicated symmetry operation
-            mapping_to_primitive_symmetry[i] = j
+            j = keys.index(key)
         except ValueError:
             # New symmetry operation
+            j = len(keys)
+            keys.append(key)
             unique_rotations.append(rotation)
             unique_translations.append(np.remainder(translation, 1))
-            mapping_to_primitive_symmetry[i] = i
-            rotations_int.append(rotation_int)
+        mapping_to_primitive_symmetry[i] = j
 
     return np.array(unique_rotations), np.array(unique_translations), mapping_to_primitive_symmetry
 
@@ -103,28 +109,18 @@ def get_primitive_transformation_matrix(hall_number: int) -> NDArrayFloat:
     * [3] M. I. Aroyo, D. Orobengoa, G. de la Flor, E.S. Tasci, J. M. Perez-Mato
           and H. Wondratschek, Acta Cryst. A70 126-137 (2014).
     """
-    crystal_system = get_crystal_system(hall_number)
-    spacegroup_type = get_spacegroup_type(hall_number)
-
-    if crystal_system == "trigonal":
-        choice = spacegroup_type.choice
-        if choice == "H":
-            return np.array(
-                [
-                    [2 / 3, -1 / 3, -1 / 3],
-                    [1 / 3, 1 / 3, -2 / 3],
-                    [1 / 3, 1 / 3, 1 / 3],
-                ]
-            )
-        elif choice in ["", "R"]:
-            return np.eye(3)
-        else:
-            raise ValueError("Unreachable!")
-
-    hall_symbol = spacegroup_type["hall_symbol"]
-    centering = get_centering(hall_symbol)
+    centering = get_centering(HallSymbolEntry(hall_number).hall_symbol)
     if centering == "P":
         return np.eye(3)
+    elif centering == "R":
+        # Hexagonal axes. Rhombohedral axes have a Hall symbol with "P".
+        return np.array(
+            [
+                [2 / 3, -1 / 3, -1 / 3],
+                [1 / 3, 1 / 3, -2 / 3],
+                [1 / 3, 1 / 3, 1 / 3],
+            ]
+        )
     elif centering == "A":
         return np.array(
             [

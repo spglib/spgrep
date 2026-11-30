@@ -88,7 +88,13 @@ def enumerate_small_representations(
     irreps = [rep * phases[:, None, None] for rep in little_cogroup_irreps]
 
     if not real:
-        indicators = [frobenius_schur_indicator(irrep) for irrep in irreps]
+        # Unless 2k is a reciprocal lattice vector, the sum of characters of squared operations
+        # depends on the choice of translations, and the conjugated irrep belongs to -k.
+        two_kpoint = 2 * np.asarray(kpoint, dtype=float)
+        if np.allclose(two_kpoint, np.rint(two_kpoint)):
+            indicators = [frobenius_schur_indicator(irrep) for irrep in irreps]
+        else:
+            indicators = [0 for _ in irreps]
         return irreps, indicators
 
     return _make_physically_irreps_from_complex(

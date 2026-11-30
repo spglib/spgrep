@@ -5,6 +5,7 @@ import spglib
 from spgrep.core import (
     get_crystallographic_pointgroup_spinor_irreps_from_symmetry,
     get_magnetic_spacegroup_coreps_from_primitive_symmetry,
+    get_spacegroup_spinor_irreps,
     get_spacegroup_spinor_irreps_from_primitive_symmetry,
 )
 from spgrep.corep import (
@@ -311,4 +312,39 @@ def test_magnetic_small_coreps_with_antiunitary_operations(uni_number, hall_numb
             kpoint,
             corep,
             spinor_factor_system,
+        )
+
+
+@pytest.mark.parametrize(
+    "positions,magmoms,num_anti_linear",
+    [
+        # Type II (grey group): every operation appears with and without time reversal
+        ([[0, 0, 0]], [0.0], 16),
+        # Type IV: the body-centering translation is an anti-translation
+        ([[0, 0, 0], [0.5, 0.5, 0.5]], [1.0, -1.0], 16),
+    ],
+)
+def test_get_spacegroup_spinor_coreps_with_shared_rotations(positions, magmoms, num_anti_linear):
+    # An anti-linear operation shares its rotation with a linear one in these groups
+    lattice = np.diag([3.0, 3.0, 4.0])
+    numbers = [1] * len(positions)
+    kpoint = np.array([0, 0, 0.5])
+
+    coreps, factor_system, _, anti_linear, rotations, translations, time_reversals, little = (
+        get_spacegroup_spinor_irreps(
+            lattice, np.array(positions), numbers, magmoms=np.array(magmoms), kpoint=kpoint
+        )
+    )
+
+    assert len(rotations) == 32
+    assert np.count_nonzero(time_reversals) == num_anti_linear
+    assert np.array_equal(anti_linear, time_reversals[little] == 1)
+    for corep in coreps:
+        _assert_small_corep_law(
+            rotations[little],
+            translations[little],
+            time_reversals[little],
+            kpoint,
+            corep,
+            factor_system,
         )
