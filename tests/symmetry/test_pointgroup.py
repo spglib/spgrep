@@ -6,6 +6,7 @@ from spgrep.rep.group import get_inverse_index
 from spgrep.symmetry.group import get_cayley_table, is_matrix_group
 from spgrep.symmetry.pointgroup import (
     arithmetic_crystal_classes,
+    centering_to_conventional_basis,
     get_generators,
     get_pointgroup_chain_generators,
     pg_dataset,
@@ -41,10 +42,11 @@ def test_group_chain():
 
 def test_arithmetic_crystal_classes():
     assert sorted(arithmetic_crystal_classes) == list(range(1, 74))
-    for arithmetic_number, (pg_symbol, idx, _) in arithmetic_crystal_classes.items():
+    for arithmetic_number, tabulated in arithmetic_crystal_classes.items():
         crystal_class = moyopy.ArithmeticCrystalClass(arithmetic_number)
-        assert crystal_class.geometric_crystal_class == pg_symbol
-        assert idx < len(pg_dataset[pg_symbol])
+        assert crystal_class.geometric_crystal_class == tabulated.pg_symbol
+        assert tabulated.pg_index < len(pg_dataset[tabulated.pg_symbol])
+        assert tabulated.centering in centering_to_conventional_basis
 
 
 @pytest.mark.parametrize(
