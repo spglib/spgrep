@@ -17,6 +17,7 @@ from spgrep.symmetry.group import (
 from spgrep.symmetry.pointgroup import pg_dataset
 from spgrep.symmetry.representation import check_spacegroup_representation
 from spgrep.symmetry.transform import transform_symmetry_and_kpoint, unique_primitive_symmetry
+from spgrep.utils import get_symmetry_from_hall_number
 
 
 @pytest.mark.parametrize("method", [("Neto"), ("random")])
@@ -147,6 +148,26 @@ def test_get_spacegroup_irreps(method, kpoint, shape_expect, num_sym_expect, cor
         assert is_unitary(irrep)
 
     assert is_unique_irreps(irreps)
+
+
+@pytest.mark.parametrize("method", [("Neto"), ("random")])
+def test_physically_irreps_of_already_real_irrep(method):
+    # https://github.com/spglib/spgrep/issues/381
+    # The intertwiner between an already real irrep and its conjugate has degenerate eigenvalues
+    rotations, translations = get_symmetry_from_hall_number(229)  # Pnnn, origin choice 2
+    kpoint = np.array([0, 0, 1 / 2])
+
+    irreps, mapping_little_group = get_spacegroup_irreps_from_primitive_symmetry(
+        rotations, translations, kpoint, real=True, method=method
+    )
+
+    assert [irrep.shape for irrep in irreps] == [(8, 2, 2), (8, 2, 2)]
+    for irrep in irreps:
+        assert np.isrealobj(irrep)
+        assert is_unitary(irrep)
+        assert check_spacegroup_representation(
+            rotations[mapping_little_group], translations[mapping_little_group], kpoint, irrep
+        )
 
 
 def test_kpoint_list_input_regression():
