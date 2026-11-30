@@ -10,6 +10,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Fixed
 
 - Physically irreducible representations no longer fail with `AssertionError: T is not square root of intertwiner.` when the complex irrep is already real, as for Pnnn at $\mathbf{k} = (0, 0, 1/2)$ with `method="Neto"` ([#381](https://github.com/spglib/spgrep/issues/381)).
+- `get_spacegroup_spinor_irreps_from_primitive_symmetry` no longer rejects type-IV magnetic space groups with `ValueError: Specify symmetry operations in primitive cell!`. The primitive-cell check now ignores anti-translations, as `get_magnetic_spacegroup_coreps_from_primitive_symmetry` does ([#382](https://github.com/spglib/spgrep/issues/382)).
 
 ## v0.8.1 (28 Nov. 2026)
 
