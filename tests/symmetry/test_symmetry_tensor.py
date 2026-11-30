@@ -4,9 +4,15 @@ import numpy as np
 import pytest
 from spglib import get_symmetry_from_database
 
+from spgrep.rep.irreps import project_to_irrep
 from spgrep.rep.representation import is_representation
+from spgrep.symmetry.enumerate import enumerate_unitary_irreps
 from spgrep.symmetry.group import get_cayley_table
-from spgrep.symmetry.tensor import apply_intrinsic_symmetry, get_symmetry_adapted_tensors
+from spgrep.symmetry.tensor import (
+    apply_intrinsic_symmetry,
+    get_invariant_symmetric_tensors,
+    get_symmetry_adapted_tensors,
+)
 
 
 def get_standard_basis() -> list[np.ndarray]:
@@ -115,10 +121,74 @@ def test_symmetric_tensor(hall_number, rank, num_expect):
 
     assert len(sym_tensors) == num_expect
 
-    # Each tensor should be invariant under all operations
     for tensor in sym_tensors:
-        for matrix in rep:
-            rotated = tensor
-            for axis in range(rank):
-                rotated = np.moveaxis(np.tensordot(matrix, rotated, axes=(1, axis)), 0, axis)
-            assert np.allclose(rotated, tensor)
+        assert is_invariant_tensor(rep, tensor)
+
+
+@pytest.mark.parametrize(
+    "hall_number,rank,num_expect",
+    [
+        # Pm-3m (No. 221)
+        (517, 2, 3),
+        (517, 4, 11),
+        (517, 6, 32),
+        # P6/mmm (No. 191)
+        (485, 4, 19),
+        (485, 6, 57),
+        # P3 (No. 143)
+        (430, 3, 20),
+        (430, 5, 84),
+    ],
+)
+def test_invariant_symmetric_tensors(hall_number, rank, num_expect):
+    symmetry = get_symmetry_from_database(hall_number=hall_number)
+    rotations = symmetry["rotations"]
+
+    rep = get_representation_on_symmetric_matrix(rotations)
+    tensors = get_invariant_symmetric_tensors(rep, rank)
+
+    assert len(tensors) == num_expect
+    for tensor in tensors:
+        assert is_invariant_tensor(rep, tensor)
+        for axis in range(1, rank):
+            assert np.allclose(tensor, np.swapaxes(tensor, 0, axis))
+
+    flatten = np.array([tensor.reshape(-1) for tensor in tensors])
+    assert np.allclose(flatten @ flatten.T, np.eye(num_expect))
+
+    # Should span the same space as symmetrized symmetry-adapted tensors
+    if rank <= 4:
+        expects = apply_intrinsic_symmetry(
+            get_symmetry_adapted_tensors(rep, rotations, rank, real=True)
+        )
+        flatten_expects = np.array([tensor.reshape(-1) for tensor in expects])
+        assert np.allclose(flatten_expects @ flatten.T @ flatten, flatten_expects)
+
+
+def test_project_to_irrep_nonunitary():
+    # P3 (No. 143): `rep` is not unitary and two-dimensional physically irrep is reducible over
+    # complex numbers
+    rotations = get_symmetry_from_database(hall_number=430)["rotations"]
+    rep = get_representation_on_symmetric_matrix(rotations)
+    irreps, _ = enumerate_unitary_irreps(rotations, real=True)
+
+    count = 0
+    for irrep in irreps:
+        for basis in project_to_irrep(rep, irrep):
+            count += basis.shape[0]
+            # rep[k] @ basis[i] = sum_j irrep[k, j, i] * basis[j]
+            assert np.allclose(
+                np.einsum("kmn,in->kim", rep, basis),
+                np.einsum("kji,jm->kim", irrep, basis),
+            )
+    assert count == rep.shape[1]
+
+
+def is_invariant_tensor(rep: np.ndarray, tensor: np.ndarray) -> bool:
+    for matrix in rep:
+        rotated = tensor
+        for axis in range(tensor.ndim):
+            rotated = np.moveaxis(np.tensordot(matrix, rotated, axes=(1, axis)), 0, axis)
+        if not np.allclose(rotated, tensor):
+            return False
+    return True

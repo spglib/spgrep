@@ -8,6 +8,7 @@ from spgrep.utils import (
     mode_dot,
     ndarray2d_to_integer_tuple,
     nroot,
+    orthonormalize_with_pivoting,
 )
 
 
@@ -94,6 +95,21 @@ def test_grassmann_distance():
         0,
         atol=1e-5,
     )
+
+
+def test_orthonormalize_with_pivoting(rng):
+    # Five vectors in three-dimensional subspace
+    vectors = rng.random((5, 3)) @ rng.random((3, 7))
+    # The longest vector should be taken first
+    vectors[3] *= 10
+
+    orthonormal = orthonormalize_with_pivoting(vectors, atol=1e-8)
+    assert orthonormal.shape == (3, 7)
+    assert np.allclose(orthonormal @ orthonormal.T, np.eye(3))
+    assert np.allclose(vectors @ orthonormal.T @ orthonormal, vectors)
+    assert np.allclose(orthonormal[0], vectors[3] / np.linalg.norm(vectors[3]))
+
+    assert orthonormalize_with_pivoting(vectors, atol=1e-8, max_rank=2).shape == (2, 7)
 
 
 def test_mode_dot(rng):

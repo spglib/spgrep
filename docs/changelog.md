@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- `spgrep.symmetry.tensor.get_invariant_symmetric_tensors` calculates invariant tensors that are symmetric for all indices directly in the space of symmetric tensors. It does not decompose Kronecker products and reaches higher ranks than `get_symmetry_adapted_tensors` followed by `apply_intrinsic_symmetry` ([#14](https://github.com/spglib/spgrep/issues/14)).
+
 ### Fixed
 
 - `spgrep.rep.irreps.project_to_irrep` no longer selects basis functions by comparing them with a tolerance. The multiplicity is taken from characters and the basis functions are chosen by pivoting, so decomposing Kronecker products for higher-rank tensors is stable. It also returns correct partners for non-unitary representations (e.g. trigonal and hexagonal rotations in lattice coordinates) and the correct multiplicity for physically irreducible representations that are reducible over complex numbers ([#14](https://github.com/spglib/spgrep/issues/14)).
