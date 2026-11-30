@@ -2302,6 +2302,7 @@ and this project adheres to <a href="https://semver.org/spec/v2.0.0.html">Semant
 <h3 id="fixed">Fixed<a class="headerlink" href="#fixed" title="Permanent link">&para;</a></h3>
 <ul>
 <li>Physically irreducible representations no longer fail with <code>AssertionError: T is not square root of intertwiner.</code> when the complex irrep is already real, as for Pnnn at <span class="arithmatex">\(\mathbf{k} = (0, 0, 1/2)\)</span> with <code>method="Neto"</code> (<a href="https://github.com/spglib/spgrep/issues/381">#381</a>).</li>
+<li><code>get_spacegroup_spinor_irreps_from_primitive_symmetry</code> no longer rejects type-IV magnetic space groups with <code>ValueError: Specify symmetry operations in primitive cell!</code>. The primitive-cell check now ignores anti-translations, as <code>get_magnetic_spacegroup_coreps_from_primitive_symmetry</code> does (<a href="https://github.com/spglib/spgrep/issues/382">#382</a>).</li>
 </ul>
 <h2 id="v081-28-nov-2026">v0.8.1 (28 Nov. 2026)<a class="headerlink" href="#v081-28-nov-2026" title="Permanent link">&para;</a></h2>
 <h3 id="added">Added<a class="headerlink" href="#added" title="Permanent link">&para;</a></h3>
