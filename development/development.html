@@ -1886,7 +1886,7 @@ The API reference is generated directly from <code>src/spgrep</code>.</p>
 </span></code></pre></div>
 <h2 id="release">Release<a class="headerlink" href="#release" title="Permanent link">&para;</a></h2>
 <p><a href="https://github.com/Songmu/tagpr">tagpr</a> maintains a release pull request after pushes
-to <code>develop</code>. Merging that pull request creates a <code>vX.Y.Z</code> tag and starts
+to <code>main</code>. Merging that pull request creates a <code>vX.Y.Z</code> tag and starts
 <code>.github/workflows/deploy.yml</code>. The deploy workflow publishes the package to PyPI,
 then creates the GitHub Release with generated release notes.</p>
 <p>The package version comes from Git tags through <code>setuptools-scm</code>, so tagpr does not
@@ -1898,7 +1898,7 @@ update a version file. The curated <code>docs/changelog.md</code> remains manual
    An existing release App can be reused if its installation includes this repository.</li>
 <li>Set the Actions repository variable <code>TAGPR_APP_CLIENT_ID</code> to the App's client ID.</li>
 <li>Set the Actions repository secret <code>TAGPR_APP_PRIVATE_KEY</code> to the App's private key.</li>
-<li>Run the <strong>Prepare release</strong> workflow on <code>develop</code> to prepare the first release PR.</li>
+<li>Run the <strong>Prepare release</strong> workflow on <code>main</code> to prepare the first release PR.</li>
 </ol>
 <p>The workflow skips the job until <code>TAGPR_APP_CLIENT_ID</code> is set. The App token lets
 release PRs trigger CI and tags trigger the separate deploy workflow. Tags created
@@ -1909,10 +1909,10 @@ environment and <code>deploy.yml</code>.</p>
 <ol>
 <li>Review the release PR's proposed version. The default is a patch release.
    For a minor or major release, add <code>tagpr:minor</code> or <code>tagpr:major</code> to the release PR,
-   then rerun <strong>Prepare release</strong> on <code>develop</code> to refresh the proposal.
+   then rerun <strong>Prepare release</strong> on <code>main</code> to refresh the proposal.
    In tag-only mode, these labels determine the final version when the PR is merged.</li>
 <li>Update <code>docs/changelog.md</code> with a dated entry for that version when needed.
-   Commit the entry to the release PR branch or merge it into <code>develop</code> and let tagpr
+   Commit the entry to the release PR branch or merge it into <code>main</code> and let tagpr
    refresh the release PR.</li>
 <li>Wait for the release PR's CI to pass, then merge it.</li>
 <li>Check that <strong>Prepare release</strong> creates the tag and <strong>deploy</strong> publishes the package
