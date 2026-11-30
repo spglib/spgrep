@@ -13,12 +13,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Add `moyopy>=0.22` as a dependency. It will replace spglib as the symmetry backend ([#389](https://github.com/spglib/spgrep/issues/389)).
 - `get_pointgroup_chain_generators` identifies the point group with `moyopy.PointGroup` instead of `spglib.get_pointgroup`. The new table `spgrep.symmetry.pointgroup.arithmetic_crystal_classes` maps each of the 73 arithmetic crystal classes to a tabulated point group ([#389](https://github.com/spglib/spgrep/issues/389)).
 - `spgrep.utils.get_symmetry_from_hall_number` and `spgrep.symmetry.transform.get_primitive_transformation_matrix` read moyopy's Hall-symbol database instead of spglib's. `get_symmetry_from_hall_number` returns the same operations as before, in a different order for 273 of the 530 Hall numbers ([#389](https://github.com/spglib/spgrep/issues/389)).
+- `get_spacegroup_irreps` and `get_spacegroup_spinor_irreps` search symmetry operations with moyopy instead of spglib. The returned operations are the same set in a different order, and a failed search raises `ValueError` ([#389](https://github.com/spglib/spgrep/issues/389)).
 
 ### Fixed
 
 - `method="Neto"` no longer fails with `LinAlgError: Singular matrix` or `ValueError: Failed to match with tabulated point groups.` for space groups given in a primitive basis other than the conventional one ([#383](https://github.com/spglib/spgrep/issues/383)).
 - `get_spacegroup_spinor_irreps` with `magmoms` no longer fails with `IndexError: boolean index did not match indexed array` for type-II and type-IV magnetic space groups, where an anti-linear operation shares its rotation with a linear one. `unique_primitive_symmetry` takes an optional `time_reversals` to keep such operations apart.
 - `get_spacegroup_irreps_from_primitive_symmetry` no longer fails with `ValueError: Given representation is not irreducible: indicator=2` at k-points where $2\mathbf{k}$ is not a reciprocal lattice vector, when translations are given with other lattice-vector offsets. `enumerate_small_representations` returns the indicator 0 at such k-points.
+- `get_spacegroup_irreps` and `get_spacegroup_spinor_irreps` take the primitive cell from the symmetry search instead of assuming that the given cell is the conventional cell of the standard setting. Structures in a primitive cell of a centered lattice, in rhombohedral axes, or in another non-standard setting no longer fail with `ValueError: Should specify a matrix group.` or return a little group that is not the stabilizer of the k-point ([#389](https://github.com/spglib/spgrep/issues/389)).
 
 ## v0.8.2 (30 Nov. 2026)
 

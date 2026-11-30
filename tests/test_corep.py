@@ -348,3 +348,28 @@ def test_get_spacegroup_spinor_coreps_with_shared_rotations(positions, magmoms, 
             corep,
             factor_system,
         )
+
+
+def test_get_spacegroup_spinor_coreps_with_noncollinear_magmoms():
+    # Ferromagnet along c in a tetragonal cell: 4/mm'm'
+    lattice = np.diag([3.0, 3.0, 4.0])
+    kpoint = np.array([0, 0, 0.5])
+
+    coreps, factor_system, _, anti_linear, rotations, translations, time_reversals, little = (
+        get_spacegroup_spinor_irreps(
+            lattice, np.zeros((1, 3)), [1], magmoms=np.array([[0.0, 0.0, 1.0]]), kpoint=kpoint
+        )
+    )
+
+    assert len(rotations) == 16
+    assert np.count_nonzero(time_reversals) == 8
+    assert np.array_equal(anti_linear, time_reversals[little] == 1)
+    for corep in coreps:
+        _assert_small_corep_law(
+            rotations[little],
+            translations[little],
+            time_reversals[little],
+            kpoint,
+            corep,
+            factor_system,
+        )

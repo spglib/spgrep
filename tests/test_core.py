@@ -150,6 +150,81 @@ def test_get_spacegroup_irreps(method, kpoint, shape_expect, num_sym_expect, cor
     assert is_unique_irreps(irreps)
 
 
+def _structure_from_hall_number(hall_number):
+    """Return a structure whose space group is the given Hall setting, in its conventional cell."""
+    rotations, translations = get_symmetry_from_hall_number(hall_number)
+    metric = np.array([[1.0, 0.1, 0.2], [0.1, 1.3, 0.15], [0.2, 0.15, 1.7]])
+    lattice = 4 * np.linalg.cholesky(np.mean([r.T @ metric @ r for r in rotations], axis=0))
+    positions = []
+    numbers = []
+    generic_points = [[0.1234, 0.2345, 0.3456], [0.4127, 0.0911, 0.2773], [0.3071, 0.3519, 0.0643]]
+    for number, point in enumerate(generic_points):
+        orbit = np.remainder(rotations @ np.array(point) + translations, 1)
+        orbit = np.unique(np.remainder(np.around(orbit, 8), 1), axis=0)
+        positions.extend(orbit)
+        numbers.extend([number] * len(orbit))
+    return lattice, np.array(positions), numbers
+
+
+@pytest.mark.parametrize("method", [("Neto"), ("random")])
+@pytest.mark.parametrize(
+    "hall_number,kpoint",
+    [
+        # C2 in the A-centered setting b2 (Hall symbol A 2y), not the standard setting
+        (10, np.array([0, 0, 1 / 2])),
+        # C2/m in the A-centered setting b2 (Hall symbol -A 2y)
+        (64, np.array([1 / 2, 0, 0])),
+        # R3 with rhombohedral axes
+        (434, np.array([0, 0, 0])),
+        # Fm-3m in its conventional cell
+        (523, np.array([1 / 2, 0, 0])),
+    ],
+)
+def test_get_spacegroup_irreps_in_given_setting(method, hall_number, kpoint):
+    lattice, positions, numbers = _structure_from_hall_number(hall_number)
+    irreps, rotations, translations, mapping = get_spacegroup_irreps(
+        lattice, positions, numbers, kpoint=kpoint, method=method
+    )
+
+    setting_rotations, _ = get_symmetry_from_hall_number(hall_number)
+    assert len(rotations) == len(setting_rotations)
+
+    # Operations that keep k up to a reciprocal lattice vector, which takes an integer value
+    # on every lattice translation including the centering ones
+    centerings = [t for r, t in zip(rotations, translations) if np.array_equal(r, np.eye(3))]
+    stabilizer = []
+    for i, rotation in enumerate(rotations):
+        residual = rotation.T @ kpoint - kpoint
+        values = [residual @ t for t in [*np.eye(3), *centerings]]
+        if np.allclose(values, np.rint(values)):
+            stabilizer.append(i)
+    assert np.array_equal(mapping, stabilizer)
+
+    little_cogroup_order = len({r.tobytes() for r in rotations[mapping]})
+    assert sum(irrep.shape[1] ** 2 for irrep in irreps) == little_cogroup_order
+    for irrep in irreps:
+        assert check_spacegroup_representation(
+            rotations[mapping], translations[mapping], kpoint, irrep
+        )
+        assert is_unitary(irrep)
+
+
+@pytest.mark.parametrize("method", [("Neto"), ("random")])
+def test_get_spacegroup_irreps_for_primitive_centered_cell(method):
+    # Face-centered cubic structure given in a primitive cell
+    lattice = 2 * np.array([[0, 1, 1], [1, 0, 1], [1, 1, 0]])
+    irreps, rotations, translations, mapping = get_spacegroup_irreps(
+        lattice, np.zeros((1, 3)), [0], kpoint=np.zeros(3), method=method
+    )
+
+    assert len(rotations) == 48
+    assert sorted(irrep.shape[1] for irrep in irreps) == [1, 1, 1, 1, 2, 2, 3, 3, 3, 3]
+    for irrep in irreps:
+        assert check_spacegroup_representation(
+            rotations[mapping], translations[mapping], np.zeros(3), irrep
+        )
+
+
 @pytest.mark.parametrize("method", [("Neto"), ("random")])
 def test_physically_irreps_of_already_real_irrep(method):
     # https://github.com/spglib/spgrep/issues/381
