@@ -2,13 +2,14 @@
 
 from __future__ import annotations
 
+from typing import NamedTuple
+
 import numpy as np
-from spglib import get_pointgroup
+from moyopy import PointGroup
 
 from spgrep.utils import NDArrayInt, ndarray2d_to_integer_tuple
 
-# List of point groups after applying transformation matrices given by `spglib.get_pointgroup`
-# See https://github.com/spglib/spglib/issues/164
+# List of point groups in the bases that `arithmetic_crystal_classes` refers to.
 # Operations are ordered as same as Table 3.2.3.2 of ITA (2016).
 # fmt: off
 pg_dataset = {
@@ -662,6 +663,120 @@ pg_solvable_chain = {
 }
 
 
+class TabulatedPointGroup(NamedTuple):
+    """Entry of ``pg_dataset`` that represents an arithmetic crystal class."""
+
+    #: Point-group symbol, a key of ``pg_dataset``
+    pg_symbol: str
+    #: The class is represented by ``pg_dataset[pg_symbol][pg_index]``
+    pg_index: int
+    #: Key of ``centering_to_conventional_basis``
+    centering: str
+
+
+# Conventional basis vectors (a, b, c) for each centering, written in the standard primitive
+# basis (a_p, b_p, c_p) that ``moyopy.PointGroup`` uses for the arithmetic crystal classes:
+#     (a, b, c) = (a_p, b_p, c_p) @ centering_to_conventional_basis[centering]
+# ``pg_dataset`` is written in the conventional basis. A rotation with matrix ``R_p`` in the
+# standard primitive basis has the matrix ``inv(Q) @ R_p @ Q`` there, where ``Q`` is the matrix
+# of the centering.
+centering_to_conventional_basis = {
+    # (a, b, c) = (a_p, b_p, c_p)
+    "P": ((1, 0, 0), (0, 1, 0), (0, 0, 1)),
+    # (a, b, c) = (a_p + b_p, -a_p + b_p, c_p)
+    "C": ((1, -1, 0), (1, 1, 0), (0, 0, 1)),
+    # (a, b, c) = (a_p, b_p - c_p, b_p + c_p)
+    "A": ((1, 0, 0), (0, 1, 1), (0, -1, 1)),
+    # (a, b, c) = (-a_p + b_p + c_p, a_p - b_p + c_p, a_p + b_p - c_p)
+    "F": ((-1, 1, 1), (1, -1, 1), (1, 1, -1)),
+    # (a, b, c) = (b_p + c_p, a_p + c_p, a_p + b_p)
+    "I": ((0, 1, 1), (1, 0, 1), (1, 1, 0)),
+    # Hexagonal axes: (a, b, c) = (a_p - b_p, b_p - c_p, a_p + b_p + c_p)
+    "R": ((1, 0, 1), (-1, 1, 1), (0, -1, 1)),
+}
+
+# Arithmetic crystal classes, numbered as ``moyopy.PointGroup.arithmetic_number``, with the
+# symbol of ``moyopy.ArithmeticCrystalClass`` in the trailing comment. Class 15 (2mmC) has its
+# twofold axis along a, so the entry uses the A-centered basis in which the axis is along c.
+# fmt: off
+arithmetic_crystal_classes = {
+    1: TabulatedPointGroup("1", 0, "P"),  # 1P
+    2: TabulatedPointGroup("-1", 0, "P"),  # -1P
+    3: TabulatedPointGroup("2", 1, "P"),  # 2P
+    4: TabulatedPointGroup("2", 1, "C"),  # 2C
+    5: TabulatedPointGroup("m", 1, "P"),  # mP
+    6: TabulatedPointGroup("m", 1, "C"),  # mC
+    7: TabulatedPointGroup("2/m", 0, "P"),  # 2/mP
+    8: TabulatedPointGroup("2/m", 0, "C"),  # 2/mC
+    9: TabulatedPointGroup("222", 0, "P"),  # 222P
+    10: TabulatedPointGroup("222", 0, "C"),  # 222C
+    11: TabulatedPointGroup("222", 0, "F"),  # 222F
+    12: TabulatedPointGroup("222", 0, "I"),  # 222I
+    13: TabulatedPointGroup("mm2", 2, "P"),  # mm2P
+    14: TabulatedPointGroup("mm2", 2, "C"),  # mm2C
+    15: TabulatedPointGroup("mm2", 2, "A"),  # 2mmC
+    16: TabulatedPointGroup("mm2", 2, "F"),  # mm2F
+    17: TabulatedPointGroup("mm2", 2, "I"),  # mm2I
+    18: TabulatedPointGroup("mmm", 0, "P"),  # mmmP
+    19: TabulatedPointGroup("mmm", 0, "C"),  # mmmC
+    20: TabulatedPointGroup("mmm", 0, "F"),  # mmmF
+    21: TabulatedPointGroup("mmm", 0, "I"),  # mmmI
+    22: TabulatedPointGroup("4", 0, "P"),  # 4P
+    23: TabulatedPointGroup("4", 0, "I"),  # 4I
+    24: TabulatedPointGroup("-4", 0, "P"),  # -4P
+    25: TabulatedPointGroup("-4", 0, "I"),  # -4I
+    26: TabulatedPointGroup("4/m", 0, "P"),  # 4/mP
+    27: TabulatedPointGroup("4/m", 0, "I"),  # 4/mI
+    28: TabulatedPointGroup("422", 0, "P"),  # 422P
+    29: TabulatedPointGroup("422", 0, "I"),  # 422I
+    30: TabulatedPointGroup("4mm", 0, "P"),  # 4mmP
+    31: TabulatedPointGroup("4mm", 0, "I"),  # 4mmI
+    32: TabulatedPointGroup("-42m", 0, "P"),  # -42mP
+    33: TabulatedPointGroup("-42m", 1, "P"),  # -4m2P
+    34: TabulatedPointGroup("-42m", 1, "I"),  # -4m2I
+    35: TabulatedPointGroup("-42m", 0, "I"),  # -42mI
+    36: TabulatedPointGroup("4/mmm", 0, "P"),  # 4/mmmP
+    37: TabulatedPointGroup("4/mmm", 0, "I"),  # 4/mmmI
+    38: TabulatedPointGroup("3", 0, "P"),  # 3P
+    39: TabulatedPointGroup("3", 0, "R"),  # 3R
+    40: TabulatedPointGroup("-3", 0, "P"),  # -3P
+    41: TabulatedPointGroup("-3", 0, "R"),  # -3R
+    42: TabulatedPointGroup("32", 0, "P"),  # 312P
+    43: TabulatedPointGroup("32", 1, "P"),  # 321P
+    44: TabulatedPointGroup("32", 1, "R"),  # 32R
+    45: TabulatedPointGroup("3m", 0, "P"),  # 3m1P
+    46: TabulatedPointGroup("3m", 1, "P"),  # 31mP
+    47: TabulatedPointGroup("3m", 0, "R"),  # 3mR
+    48: TabulatedPointGroup("-3m", 0, "P"),  # -31mP
+    49: TabulatedPointGroup("-3m", 1, "P"),  # -3m1P
+    50: TabulatedPointGroup("-3m", 1, "R"),  # -3mR
+    51: TabulatedPointGroup("6", 0, "P"),  # 6P
+    52: TabulatedPointGroup("-6", 0, "P"),  # -6P
+    53: TabulatedPointGroup("6/m", 0, "P"),  # 6/mP
+    54: TabulatedPointGroup("622", 0, "P"),  # 622P
+    55: TabulatedPointGroup("6mm", 0, "P"),  # 6mmP
+    56: TabulatedPointGroup("-6m2", 0, "P"),  # -6m2P
+    57: TabulatedPointGroup("-6m2", 1, "P"),  # -62mP
+    58: TabulatedPointGroup("6/mmm", 0, "P"),  # 6/mmmP
+    59: TabulatedPointGroup("23", 0, "P"),  # 23P
+    60: TabulatedPointGroup("23", 0, "F"),  # 23F
+    61: TabulatedPointGroup("23", 0, "I"),  # 23I
+    62: TabulatedPointGroup("m-3", 0, "P"),  # m-3P
+    63: TabulatedPointGroup("m-3", 0, "F"),  # m-3F
+    64: TabulatedPointGroup("m-3", 0, "I"),  # m-3I
+    65: TabulatedPointGroup("432", 0, "P"),  # 432P
+    66: TabulatedPointGroup("432", 0, "F"),  # 432F
+    67: TabulatedPointGroup("432", 0, "I"),  # 432I
+    68: TabulatedPointGroup("-43m", 0, "P"),  # -43mP
+    69: TabulatedPointGroup("-43m", 0, "F"),  # -43mF
+    70: TabulatedPointGroup("-43m", 0, "I"),  # -43mI
+    71: TabulatedPointGroup("m-3m", 0, "P"),  # m-3mP
+    72: TabulatedPointGroup("m-3m", 0, "F"),  # m-3mF
+    73: TabulatedPointGroup("m-3m", 0, "I"),  # m-3mI
+}
+# fmt: on
+
+
 def get_generators(pg_symbol, idx):
     """Return indices of symmetry operations which generate given point group."""
     _, _, gens = _get_generators(pg_symbol, idx, [])
@@ -693,25 +808,22 @@ def get_pointgroup_chain_generators(prim_rotations: NDArrayInt) -> list[int]:
         Let $G_{0} := G$ and $G_{i} := G_{i-1} / \langle$ ``solvable_chain_generators[i]`` $\rangle$ (i = 0, 1, ...).
         Then, $G_{i}$ is normal subgroup of $G_{i-1}$ and factor group $G_{i-1}/G_{i}$ is Abelian.
     """
-    pg_symbol, _, P = get_pointgroup(prim_rotations)
-    Pinv = np.linalg.inv(P)
+    pointgroup = PointGroup(np.asarray(prim_rotations))
+    tabulated = arithmetic_crystal_classes[pointgroup.arithmetic_number]
+    tabulated_rotations = pg_dataset[tabulated.pg_symbol][tabulated.pg_index]
 
-    # Match given crystallographic point group with standardized ones in primitive basis.
-    order = len(prim_rotations)
-    for idx, std_rotations in enumerate(pg_dataset[pg_symbol]):
-        matched = [ndarray2d_to_integer_tuple(Pinv @ r @ P) for r in prim_rotations]
+    # Two changes of basis in a row: from the given primitive basis to moyopy's standard
+    # primitive basis, and from there to the conventional basis of ``pg_dataset``.
+    input_to_std_prim = np.array(pointgroup.prim_trans_mat)
+    std_prim_to_conv = np.array(centering_to_conventional_basis[tabulated.centering])
+    input_to_conv = input_to_std_prim @ std_prim_to_conv
+    conv_to_input = np.linalg.inv(input_to_conv)
+    conv_rotations = [
+        ndarray2d_to_integer_tuple(conv_to_input @ r @ input_to_conv) for r in prim_rotations
+    ]
 
-        success = True
-        mapping = [-1 for _ in range(order)]  # s.t. prim_rotations[mapping[i]] == std_rotations[i]
-        for i, ri in enumerate(std_rotations):
-            try:
-                j = matched.index(ri)  # type: ignore
-            except ValueError:
-                success = False
-                break
-            mapping[i] = j
-        if success:
-            generators = get_generators(pg_symbol, idx)
-            return [mapping[g] for g in generators]
+    # prim_rotations[mapping[i]], written in the conventional basis, is tabulated_rotations[i]
+    mapping = [conv_rotations.index(ri) for ri in tabulated_rotations]  # type: ignore
 
-    raise ValueError("Failed to match with tabulated point groups.")
+    generators = get_generators(tabulated.pg_symbol, tabulated.pg_index)
+    return [mapping[g] for g in generators]
