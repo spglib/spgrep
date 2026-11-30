@@ -11,6 +11,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - Require Python 3.11 or later. Python 3.10 is no longer supported ([#389](https://github.com/spglib/spgrep/issues/389)).
 - Add `moyopy>=0.22` as a dependency. It will replace spglib as the symmetry backend ([#389](https://github.com/spglib/spgrep/issues/389)).
+- `get_pointgroup_chain_generators` identifies the point group with `moyopy.PointGroup` instead of `spglib.get_pointgroup`. The new table `spgrep.symmetry.pointgroup.arithmetic_crystal_classes` maps each of the 73 arithmetic crystal classes to a tabulated point group ([#389](https://github.com/spglib/spgrep/issues/389)).
+
+### Fixed
+
+- `method="Neto"` no longer fails with `LinAlgError: Singular matrix` or `ValueError: Failed to match with tabulated point groups.` for space groups given in a primitive basis other than the conventional one ([#383](https://github.com/spglib/spgrep/issues/383)).
 
 ## v0.8.2 (30 Nov. 2026)
 

@@ -3,12 +3,11 @@
 from __future__ import annotations
 
 import numpy as np
-from spglib import get_pointgroup
+from moyopy import PointGroup
 
 from spgrep.utils import NDArrayInt, ndarray2d_to_integer_tuple
 
-# List of point groups after applying transformation matrices given by `spglib.get_pointgroup`
-# See https://github.com/spglib/spglib/issues/164
+# List of point groups in the bases that `arithmetic_crystal_classes` refers to.
 # Operations are ordered as same as Table 3.2.3.2 of ITA (2016).
 # fmt: off
 pg_dataset = {
@@ -661,6 +660,88 @@ pg_solvable_chain = {
     "m-3m": [(("432", 0), 24)],  # -x,-y,-z
 }
 
+# Arithmetic crystal classes, numbered as ``moyopy.PointGroup.arithmetic_number``.
+# Each entry is (point-group symbol, index in ``pg_dataset[symbol]``, Q). moyopy transforms the
+# rotations of a class to one fixed primitive basis; Q transforms that basis to the one in which
+# ``pg_dataset[symbol][index]`` is written.
+# fmt: off
+arithmetic_crystal_classes = {
+    1: ("1", 0, ((1, 0, 0), (0, 1, 0), (0, 0, 1))),  # 1P
+    2: ("-1", 0, ((1, 0, 0), (0, 1, 0), (0, 0, 1))),  # -1P
+    3: ("2", 1, ((1, 0, 0), (0, 1, 0), (0, 0, 1))),  # 2P
+    4: ("2", 1, ((1, -1, 0), (1, 1, 0), (0, 0, 1))),  # 2C
+    5: ("m", 1, ((1, 0, 0), (0, 1, 0), (0, 0, 1))),  # mP
+    6: ("m", 1, ((1, -1, 0), (1, 1, 0), (0, 0, 1))),  # mC
+    7: ("2/m", 0, ((1, 0, 0), (0, 1, 0), (0, 0, 1))),  # 2/mP
+    8: ("2/m", 0, ((1, -1, 0), (1, 1, 0), (0, 0, 1))),  # 2/mC
+    9: ("222", 0, ((1, 0, 0), (0, 1, 0), (0, 0, 1))),  # 222P
+    10: ("222", 0, ((1, -1, 0), (1, 1, 0), (0, 0, 1))),  # 222C
+    11: ("222", 0, ((-1, 1, 1), (1, -1, 1), (1, 1, -1))),  # 222F
+    12: ("222", 0, ((0, 1, 1), (1, 0, 1), (1, 1, 0))),  # 222I
+    13: ("mm2", 2, ((1, 0, 0), (0, 1, 0), (0, 0, 1))),  # mm2P
+    14: ("mm2", 2, ((1, -1, 0), (1, 1, 0), (0, 0, 1))),  # mm2C
+    15: ("mm2", 2, ((1, 0, 0), (0, 1, 1), (0, -1, 1))),  # 2mmC
+    16: ("mm2", 2, ((-1, 1, 1), (1, -1, 1), (1, 1, -1))),  # mm2F
+    17: ("mm2", 2, ((0, 1, 1), (1, 0, 1), (1, 1, 0))),  # mm2I
+    18: ("mmm", 0, ((1, 0, 0), (0, 1, 0), (0, 0, 1))),  # mmmP
+    19: ("mmm", 0, ((1, -1, 0), (1, 1, 0), (0, 0, 1))),  # mmmC
+    20: ("mmm", 0, ((-1, 1, 1), (1, -1, 1), (1, 1, -1))),  # mmmF
+    21: ("mmm", 0, ((0, 1, 1), (1, 0, 1), (1, 1, 0))),  # mmmI
+    22: ("4", 0, ((1, 0, 0), (0, 1, 0), (0, 0, 1))),  # 4P
+    23: ("4", 0, ((0, 1, 1), (1, 0, 1), (1, 1, 0))),  # 4I
+    24: ("-4", 0, ((1, 0, 0), (0, 1, 0), (0, 0, 1))),  # -4P
+    25: ("-4", 0, ((0, 1, 1), (1, 0, 1), (1, 1, 0))),  # -4I
+    26: ("4/m", 0, ((1, 0, 0), (0, 1, 0), (0, 0, 1))),  # 4/mP
+    27: ("4/m", 0, ((0, 1, 1), (1, 0, 1), (1, 1, 0))),  # 4/mI
+    28: ("422", 0, ((1, 0, 0), (0, 1, 0), (0, 0, 1))),  # 422P
+    29: ("422", 0, ((0, 1, 1), (1, 0, 1), (1, 1, 0))),  # 422I
+    30: ("4mm", 0, ((1, 0, 0), (0, 1, 0), (0, 0, 1))),  # 4mmP
+    31: ("4mm", 0, ((0, 1, 1), (1, 0, 1), (1, 1, 0))),  # 4mmI
+    32: ("-42m", 0, ((1, 0, 0), (0, 1, 0), (0, 0, 1))),  # -42mP
+    33: ("-42m", 1, ((1, 0, 0), (0, 1, 0), (0, 0, 1))),  # -4m2P
+    34: ("-42m", 1, ((0, 1, 1), (1, 0, 1), (1, 1, 0))),  # -4m2I
+    35: ("-42m", 0, ((0, 1, 1), (1, 0, 1), (1, 1, 0))),  # -42mI
+    36: ("4/mmm", 0, ((1, 0, 0), (0, 1, 0), (0, 0, 1))),  # 4/mmmP
+    37: ("4/mmm", 0, ((0, 1, 1), (1, 0, 1), (1, 1, 0))),  # 4/mmmI
+    38: ("3", 0, ((1, 0, 0), (0, 1, 0), (0, 0, 1))),  # 3P
+    39: ("3", 0, ((1, 0, 1), (-1, 1, 1), (0, -1, 1))),  # 3R
+    40: ("-3", 0, ((1, 0, 0), (0, 1, 0), (0, 0, 1))),  # -3P
+    41: ("-3", 0, ((1, 0, 1), (-1, 1, 1), (0, -1, 1))),  # -3R
+    42: ("32", 0, ((1, 0, 0), (0, 1, 0), (0, 0, 1))),  # 312P
+    43: ("32", 1, ((1, 0, 0), (0, 1, 0), (0, 0, 1))),  # 321P
+    44: ("32", 1, ((1, 0, 1), (-1, 1, 1), (0, -1, 1))),  # 32R
+    45: ("3m", 0, ((1, 0, 0), (0, 1, 0), (0, 0, 1))),  # 3m1P
+    46: ("3m", 1, ((1, 0, 0), (0, 1, 0), (0, 0, 1))),  # 31mP
+    47: ("3m", 0, ((1, 0, 1), (-1, 1, 1), (0, -1, 1))),  # 3mR
+    48: ("-3m", 0, ((1, 0, 0), (0, 1, 0), (0, 0, 1))),  # -31mP
+    49: ("-3m", 1, ((1, 0, 0), (0, 1, 0), (0, 0, 1))),  # -3m1P
+    50: ("-3m", 1, ((1, 0, 1), (-1, 1, 1), (0, -1, 1))),  # -3mR
+    51: ("6", 0, ((1, 0, 0), (0, 1, 0), (0, 0, 1))),  # 6P
+    52: ("-6", 0, ((1, 0, 0), (0, 1, 0), (0, 0, 1))),  # -6P
+    53: ("6/m", 0, ((1, 0, 0), (0, 1, 0), (0, 0, 1))),  # 6/mP
+    54: ("622", 0, ((1, 0, 0), (0, 1, 0), (0, 0, 1))),  # 622P
+    55: ("6mm", 0, ((1, 0, 0), (0, 1, 0), (0, 0, 1))),  # 6mmP
+    56: ("-6m2", 0, ((1, 0, 0), (0, 1, 0), (0, 0, 1))),  # -6m2P
+    57: ("-6m2", 1, ((1, 0, 0), (0, 1, 0), (0, 0, 1))),  # -62mP
+    58: ("6/mmm", 0, ((1, 0, 0), (0, 1, 0), (0, 0, 1))),  # 6/mmmP
+    59: ("23", 0, ((1, 0, 0), (0, 1, 0), (0, 0, 1))),  # 23P
+    60: ("23", 0, ((-1, 1, 1), (1, -1, 1), (1, 1, -1))),  # 23F
+    61: ("23", 0, ((0, 1, 1), (1, 0, 1), (1, 1, 0))),  # 23I
+    62: ("m-3", 0, ((1, 0, 0), (0, 1, 0), (0, 0, 1))),  # m-3P
+    63: ("m-3", 0, ((-1, 1, 1), (1, -1, 1), (1, 1, -1))),  # m-3F
+    64: ("m-3", 0, ((0, 1, 1), (1, 0, 1), (1, 1, 0))),  # m-3I
+    65: ("432", 0, ((1, 0, 0), (0, 1, 0), (0, 0, 1))),  # 432P
+    66: ("432", 0, ((-1, 1, 1), (1, -1, 1), (1, 1, -1))),  # 432F
+    67: ("432", 0, ((0, 1, 1), (1, 0, 1), (1, 1, 0))),  # 432I
+    68: ("-43m", 0, ((1, 0, 0), (0, 1, 0), (0, 0, 1))),  # -43mP
+    69: ("-43m", 0, ((-1, 1, 1), (1, -1, 1), (1, 1, -1))),  # -43mF
+    70: ("-43m", 0, ((0, 1, 1), (1, 0, 1), (1, 1, 0))),  # -43mI
+    71: ("m-3m", 0, ((1, 0, 0), (0, 1, 0), (0, 0, 1))),  # m-3mP
+    72: ("m-3m", 0, ((-1, 1, 1), (1, -1, 1), (1, 1, -1))),  # m-3mF
+    73: ("m-3m", 0, ((0, 1, 1), (1, 0, 1), (1, 1, 0))),  # m-3mI
+}
+# fmt: on
+
 
 def get_generators(pg_symbol, idx):
     """Return indices of symmetry operations which generate given point group."""
@@ -693,25 +774,15 @@ def get_pointgroup_chain_generators(prim_rotations: NDArrayInt) -> list[int]:
         Let $G_{0} := G$ and $G_{i} := G_{i-1} / \langle$ ``solvable_chain_generators[i]`` $\rangle$ (i = 0, 1, ...).
         Then, $G_{i}$ is normal subgroup of $G_{i-1}$ and factor group $G_{i-1}/G_{i}$ is Abelian.
     """
-    pg_symbol, _, P = get_pointgroup(prim_rotations)
+    pointgroup = PointGroup(np.asarray(prim_rotations))
+    pg_symbol, idx, Q = arithmetic_crystal_classes[pointgroup.arithmetic_number]
+    P = np.array(pointgroup.prim_trans_mat) @ np.array(Q)
     Pinv = np.linalg.inv(P)
 
-    # Match given crystallographic point group with standardized ones in primitive basis.
-    order = len(prim_rotations)
-    for idx, std_rotations in enumerate(pg_dataset[pg_symbol]):
-        matched = [ndarray2d_to_integer_tuple(Pinv @ r @ P) for r in prim_rotations]
+    # Match given crystallographic point group with the tabulated one.
+    matched = [ndarray2d_to_integer_tuple(Pinv @ r @ P) for r in prim_rotations]
+    # prim_rotations[mapping[i]] == std_rotations[i]
+    mapping = [matched.index(ri) for ri in pg_dataset[pg_symbol][idx]]  # type: ignore
 
-        success = True
-        mapping = [-1 for _ in range(order)]  # s.t. prim_rotations[mapping[i]] == std_rotations[i]
-        for i, ri in enumerate(std_rotations):
-            try:
-                j = matched.index(ri)  # type: ignore
-            except ValueError:
-                success = False
-                break
-            mapping[i] = j
-        if success:
-            generators = get_generators(pg_symbol, idx)
-            return [mapping[g] for g in generators]
-
-    raise ValueError("Failed to match with tabulated point groups.")
+    generators = get_generators(pg_symbol, idx)
+    return [mapping[g] for g in generators]
