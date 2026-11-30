@@ -1764,7 +1764,7 @@ the <a href="api/api_core.html">API reference</a> specifies individual arguments
 </div>
 <h2 id="a-structure-or-a-list-of-operations">A structure or a list of operations<a class="headerlink" href="#a-structure-or-a-list-of-operations" title="Permanent link">&para;</a></h2>
 <p>A structure input consists of lattice vectors, fractional positions, and integer
-species labels. spgrep uses spglib to find its symmetry operations. An operation
+species labels. spgrep uses <a href="https://github.com/spglib/moyo">moyopy</a> to find its symmetry operations. An operation
 acts on a column of fractional coordinates as <span class="arithmatex">\(x' = Rx + t\)</span>.
 The arrays <code>rotations</code> and <code>translations</code> keep the pairs <span class="arithmatex">\((R,t)\)</span> in the same order.</p>
 <p>The structure-based functions accept primitive and conventional cells. Functions

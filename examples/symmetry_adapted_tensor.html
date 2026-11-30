@@ -1769,18 +1769,18 @@ The <a href="../formulation/projection.html">projection explanation</a> gives th
 </span><span id="__span-0-3"><a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="kn">import</span><span class="w"> </span><span class="nn">matplotlib.pyplot</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">plt</span>
 </span><span id="__span-0-4"><a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
 </span><span id="__span-0-5"><a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a><span class="kn">import</span><span class="w"> </span><span class="nn">seaborn</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">sns</span>
-</span><span id="__span-0-6"><a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a><span class="kn">from</span><span class="w"> </span><span class="nn">spglib</span><span class="w"> </span><span class="kn">import</span> <span class="n">get_symmetry_from_database</span>
-</span><span id="__span-0-7"><a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a>
-</span><span id="__span-0-8"><a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a><span class="kn">import</span><span class="w"> </span><span class="nn">spgrep</span>
-</span><span id="__span-0-9"><a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a><span class="kn">from</span><span class="w"> </span><span class="nn">spgrep</span><span class="w"> </span><span class="kn">import</span> <span class="n">get_crystallographic_pointgroup_irreps_from_symmetry</span>
-</span><span id="__span-0-10"><a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a><span class="kn">from</span><span class="w"> </span><span class="nn">spgrep.symmetry.group</span><span class="w"> </span><span class="kn">import</span> <span class="n">get_cayley_table</span>
-</span><span id="__span-0-11"><a id="__codelineno-0-11" name="__codelineno-0-11" href="#__codelineno-0-11"></a><span class="kn">from</span><span class="w"> </span><span class="nn">spgrep.rep.irreps</span><span class="w"> </span><span class="kn">import</span> <span class="n">project_to_irrep</span>
-</span><span id="__span-0-12"><a id="__codelineno-0-12" name="__codelineno-0-12" href="#__codelineno-0-12"></a><span class="kn">from</span><span class="w"> </span><span class="nn">spgrep.rep.representation</span><span class="w"> </span><span class="kn">import</span> <span class="n">is_representation</span>
-</span><span id="__span-0-13"><a id="__codelineno-0-13" name="__codelineno-0-13" href="#__codelineno-0-13"></a><span class="kn">from</span><span class="w"> </span><span class="nn">spgrep.symmetry.tensor</span><span class="w"> </span><span class="kn">import</span> <span class="n">get_symmetry_adapted_tensors</span><span class="p">,</span> <span class="n">apply_intrinsic_symmetry</span>
+</span><span id="__span-0-6"><a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a>
+</span><span id="__span-0-7"><a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a><span class="kn">import</span><span class="w"> </span><span class="nn">spgrep</span>
+</span><span id="__span-0-8"><a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a><span class="kn">from</span><span class="w"> </span><span class="nn">spgrep</span><span class="w"> </span><span class="kn">import</span> <span class="n">get_crystallographic_pointgroup_irreps_from_symmetry</span>
+</span><span id="__span-0-9"><a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a><span class="kn">from</span><span class="w"> </span><span class="nn">spgrep.symmetry.group</span><span class="w"> </span><span class="kn">import</span> <span class="n">get_cayley_table</span>
+</span><span id="__span-0-10"><a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a><span class="kn">from</span><span class="w"> </span><span class="nn">spgrep.rep.irreps</span><span class="w"> </span><span class="kn">import</span> <span class="n">project_to_irrep</span>
+</span><span id="__span-0-11"><a id="__codelineno-0-11" name="__codelineno-0-11" href="#__codelineno-0-11"></a><span class="kn">from</span><span class="w"> </span><span class="nn">spgrep.rep.representation</span><span class="w"> </span><span class="kn">import</span> <span class="n">is_representation</span>
+</span><span id="__span-0-12"><a id="__codelineno-0-12" name="__codelineno-0-12" href="#__codelineno-0-12"></a><span class="kn">from</span><span class="w"> </span><span class="nn">spgrep.symmetry.tensor</span><span class="w"> </span><span class="kn">import</span> <span class="n">get_symmetry_adapted_tensors</span><span class="p">,</span> <span class="n">apply_intrinsic_symmetry</span>
+</span><span id="__span-0-13"><a id="__codelineno-0-13" name="__codelineno-0-13" href="#__codelineno-0-13"></a><span class="kn">from</span><span class="w"> </span><span class="nn">spgrep.utils</span><span class="w"> </span><span class="kn">import</span> <span class="n">get_symmetry_from_hall_number</span>
 </span><span id="__span-0-14"><a id="__codelineno-0-14" name="__codelineno-0-14" href="#__codelineno-0-14"></a>
 </span><span id="__span-0-15"><a id="__codelineno-0-15" name="__codelineno-0-15" href="#__codelineno-0-15"></a><span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"spgrep==</span><span class="si">{</span><span class="n">spgrep</span><span class="o">.</span><span class="n">__version__</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
 </span></code></pre></div>
-<div class="language-text highlight"><pre><span></span><code>spgrep==0.3.4.dev177+gd763494
+<div class="language-text highlight"><pre><span></span><code>spgrep==0.8.3.dev7+g8db9662a8.d20261130
 </code></pre></div>
 <div class="language-python highlight"><pre><span></span><code><span id="__span-1-1"><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="n">sns</span><span class="o">.</span><span class="n">set_context</span><span class="p">(</span><span class="s2">"poster"</span><span class="p">)</span>
 </span></code></pre></div>
@@ -1788,8 +1788,7 @@ The <a href="../formulation/projection.html">projection explanation</a> gives th
 <p>This section constructs the action of cubic symmetry on the six strain components, ready for decomposition.</p>
 <p>We consider crystallographic point group <span class="arithmatex">\(m\overline{3}m\)</span>.</p>
 <div class="language-python highlight"><pre><span></span><code><span id="__span-2-1"><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="c1"># Pm-3m (No. 221)</span>
-</span><span id="__span-2-2"><a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a><span class="n">symmetry</span> <span class="o">=</span> <span class="n">get_symmetry_from_database</span><span class="p">(</span><span class="n">hall_number</span><span class="o">=</span><span class="mi">517</span><span class="p">)</span>
-</span><span id="__span-2-3"><a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a><span class="n">rotations</span> <span class="o">=</span> <span class="n">symmetry</span><span class="p">[</span><span class="s2">"rotations"</span><span class="p">]</span>  <span class="c1"># (48, 3, 3)</span>
+</span><span id="__span-2-2"><a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a><span class="n">rotations</span><span class="p">,</span> <span class="n">_</span> <span class="o">=</span> <span class="n">get_symmetry_from_hall_number</span><span class="p">(</span><span class="mi">517</span><span class="p">)</span>  <span class="c1"># (48, 3, 3)</span>
 </span></code></pre></div>
 <p>Then, we define basis of strain tensors in Voigt order:</p>
 <div class="arithmatex">\[
@@ -1977,6 +1976,8 @@ The <code>spgrep.get_crystallographic_pointgroup_irreps_from_symmetry</code> wit
 <div class="language-text highlight"><pre><span></span><code>Rank=1: 1
 Rank=2: 3
 Rank=3: 6
+
+
 Rank=4: 11
 </code></pre></div>
 <h2 id="next-steps">Next steps<a class="headerlink" href="#next-steps" title="Permanent link">&para;</a></h2>
