@@ -1551,6 +1551,17 @@
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
+  <a href="#spgrep.symmetry.pointgroup.TabulatedPointGroup" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        <code class="doc-symbol doc-symbol-toc doc-symbol-class"></code>&nbsp;TabulatedPointGroup
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
   <a href="#spgrep.symmetry.pointgroup.get_generators" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
@@ -2364,6 +2375,17 @@
   
     <nav class="md-nav" aria-label="pointgroup">
       <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#spgrep.symmetry.pointgroup.TabulatedPointGroup" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        <code class="doc-symbol doc-symbol-toc doc-symbol-class"></code>&nbsp;TabulatedPointGroup
+      </span>
+    </span>
+  </a>
+  
+</li>
         
           <li class="md-nav__item">
   <a href="#spgrep.symmetry.pointgroup.get_generators" class="md-nav__link">
@@ -5535,6 +5557,75 @@ Then, <span class="arithmatex">\(G_{i}\)</span> is normal subgroup of <span clas
 
 
 
+<div class="doc doc-object doc-class">
+
+
+
+<h3 id="spgrep.symmetry.pointgroup.TabulatedPointGroup" class="doc doc-heading">
+<code class="doc-symbol doc-symbol-heading doc-symbol-class"></code>            <span class="doc doc-object-name doc-class-name">TabulatedPointGroup</span>
+
+
+<a href="#spgrep.symmetry.pointgroup.TabulatedPointGroup" class="headerlink" title="Permanent link">&para;</a></h3>
+
+
+    <div class="doc doc-contents ">
+            <p class="doc doc-class-bases">
+              Bases: <code><span title="typing.NamedTuple">NamedTuple</span></code></p>
+
+
+
+        <p>Entry of <code>pg_dataset</code> that represents an arithmetic crystal class.</p>
+
+
+
+
+
+
+
+
+              <details class="mkdocstrings-source">
+                <summary>Source code in <code>src/spgrep/symmetry/pointgroup.py</code></summary>
+                <div class="language-python highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal"><a href="#spgrep.symmetry.pointgroup.TabulatedPointGroup--source--__codelineno-0-666">666</a></span>
+<span class="normal"><a href="#spgrep.symmetry.pointgroup.TabulatedPointGroup--source--__codelineno-0-667">667</a></span>
+<span class="normal"><a href="#spgrep.symmetry.pointgroup.TabulatedPointGroup--source--__codelineno-0-668">668</a></span>
+<span class="normal"><a href="#spgrep.symmetry.pointgroup.TabulatedPointGroup--source--__codelineno-0-669">669</a></span>
+<span class="normal"><a href="#spgrep.symmetry.pointgroup.TabulatedPointGroup--source--__codelineno-0-670">670</a></span>
+<span class="normal"><a href="#spgrep.symmetry.pointgroup.TabulatedPointGroup--source--__codelineno-0-671">671</a></span>
+<span class="normal"><a href="#spgrep.symmetry.pointgroup.TabulatedPointGroup--source--__codelineno-0-672">672</a></span>
+<span class="normal"><a href="#spgrep.symmetry.pointgroup.TabulatedPointGroup--source--__codelineno-0-673">673</a></span>
+<span class="normal"><a href="#spgrep.symmetry.pointgroup.TabulatedPointGroup--source--__codelineno-0-674">674</a></span></pre></div></td><td class="code"><div><pre><span></span><code><span id="spgrep.symmetry.pointgroup.TabulatedPointGroup--source--__span-0-666"><a id="spgrep.symmetry.pointgroup.TabulatedPointGroup--source--__codelineno-0-666" name="spgrep.symmetry.pointgroup.TabulatedPointGroup--source--__codelineno-0-666"></a><span class="k">class</span><span class="w"> </span><span class="nc">TabulatedPointGroup</span><span class="p">(</span><span class="n">NamedTuple</span><span class="p">):</span>
+</span><span id="spgrep.symmetry.pointgroup.TabulatedPointGroup--source--__span-0-667"><a id="spgrep.symmetry.pointgroup.TabulatedPointGroup--source--__codelineno-0-667" name="spgrep.symmetry.pointgroup.TabulatedPointGroup--source--__codelineno-0-667"></a><span class="w">    </span><span class="sd">"""Entry of ``pg_dataset`` that represents an arithmetic crystal class."""</span>
+</span><span id="spgrep.symmetry.pointgroup.TabulatedPointGroup--source--__span-0-668"><a id="spgrep.symmetry.pointgroup.TabulatedPointGroup--source--__codelineno-0-668" name="spgrep.symmetry.pointgroup.TabulatedPointGroup--source--__codelineno-0-668"></a>
+</span><span id="spgrep.symmetry.pointgroup.TabulatedPointGroup--source--__span-0-669"><a id="spgrep.symmetry.pointgroup.TabulatedPointGroup--source--__codelineno-0-669" name="spgrep.symmetry.pointgroup.TabulatedPointGroup--source--__codelineno-0-669"></a>    <span class="c1">#: Point-group symbol, a key of ``pg_dataset``</span>
+</span><span id="spgrep.symmetry.pointgroup.TabulatedPointGroup--source--__span-0-670"><a id="spgrep.symmetry.pointgroup.TabulatedPointGroup--source--__codelineno-0-670" name="spgrep.symmetry.pointgroup.TabulatedPointGroup--source--__codelineno-0-670"></a>    <span class="n">pg_symbol</span><span class="p">:</span> <span class="nb">str</span>
+</span><span id="spgrep.symmetry.pointgroup.TabulatedPointGroup--source--__span-0-671"><a id="spgrep.symmetry.pointgroup.TabulatedPointGroup--source--__codelineno-0-671" name="spgrep.symmetry.pointgroup.TabulatedPointGroup--source--__codelineno-0-671"></a>    <span class="c1">#: The class is represented by ``pg_dataset[pg_symbol][pg_index]``</span>
+</span><span id="spgrep.symmetry.pointgroup.TabulatedPointGroup--source--__span-0-672"><a id="spgrep.symmetry.pointgroup.TabulatedPointGroup--source--__codelineno-0-672" name="spgrep.symmetry.pointgroup.TabulatedPointGroup--source--__codelineno-0-672"></a>    <span class="n">pg_index</span><span class="p">:</span> <span class="nb">int</span>
+</span><span id="spgrep.symmetry.pointgroup.TabulatedPointGroup--source--__span-0-673"><a id="spgrep.symmetry.pointgroup.TabulatedPointGroup--source--__codelineno-0-673" name="spgrep.symmetry.pointgroup.TabulatedPointGroup--source--__codelineno-0-673"></a>    <span class="c1">#: Key of ``centering_to_conventional_basis``</span>
+</span><span id="spgrep.symmetry.pointgroup.TabulatedPointGroup--source--__span-0-674"><a id="spgrep.symmetry.pointgroup.TabulatedPointGroup--source--__codelineno-0-674" name="spgrep.symmetry.pointgroup.TabulatedPointGroup--source--__codelineno-0-674"></a>    <span class="n">centering</span><span class="p">:</span> <span class="nb">str</span>
+</span></code></pre></div></td></tr></table></div>
+              </details>
+
+
+
+<div class="doc doc-children">
+
+
+
+
+
+
+
+
+
+
+
+
+  </div>
+
+    </div>
+
+</div>
+
 
 <div class="doc doc-object doc-function">
 
@@ -5554,13 +5645,13 @@ Then, <span class="arithmatex">\(G_{i}\)</span> is normal subgroup of <span clas
 
             <details class="mkdocstrings-source">
               <summary>Source code in <code>src/spgrep/symmetry/pointgroup.py</code></summary>
-              <div class="language-python highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal"><a href="#spgrep.symmetry.pointgroup.get_generators--source--__codelineno-0-665">665</a></span>
-<span class="normal"><a href="#spgrep.symmetry.pointgroup.get_generators--source--__codelineno-0-666">666</a></span>
-<span class="normal"><a href="#spgrep.symmetry.pointgroup.get_generators--source--__codelineno-0-667">667</a></span>
-<span class="normal"><a href="#spgrep.symmetry.pointgroup.get_generators--source--__codelineno-0-668">668</a></span></pre></div></td><td class="code"><div><pre><span></span><code><span id="spgrep.symmetry.pointgroup.get_generators--source--__span-0-665"><a id="spgrep.symmetry.pointgroup.get_generators--source--__codelineno-0-665" name="spgrep.symmetry.pointgroup.get_generators--source--__codelineno-0-665"></a><span class="k">def</span><span class="w"> </span><span class="nf">get_generators</span><span class="p">(</span><span class="n">pg_symbol</span><span class="p">,</span> <span class="n">idx</span><span class="p">):</span>
-</span><span id="spgrep.symmetry.pointgroup.get_generators--source--__span-0-666"><a id="spgrep.symmetry.pointgroup.get_generators--source--__codelineno-0-666" name="spgrep.symmetry.pointgroup.get_generators--source--__codelineno-0-666"></a><span class="w">    </span><span class="sd">"""Return indices of symmetry operations which generate given point group."""</span>
-</span><span id="spgrep.symmetry.pointgroup.get_generators--source--__span-0-667"><a id="spgrep.symmetry.pointgroup.get_generators--source--__codelineno-0-667" name="spgrep.symmetry.pointgroup.get_generators--source--__codelineno-0-667"></a>    <span class="n">_</span><span class="p">,</span> <span class="n">_</span><span class="p">,</span> <span class="n">gens</span> <span class="o">=</span> <span class="n">_get_generators</span><span class="p">(</span><span class="n">pg_symbol</span><span class="p">,</span> <span class="n">idx</span><span class="p">,</span> <span class="p">[])</span>
-</span><span id="spgrep.symmetry.pointgroup.get_generators--source--__span-0-668"><a id="spgrep.symmetry.pointgroup.get_generators--source--__codelineno-0-668" name="spgrep.symmetry.pointgroup.get_generators--source--__codelineno-0-668"></a>    <span class="k">return</span> <span class="n">gens</span>
+              <div class="language-python highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal"><a href="#spgrep.symmetry.pointgroup.get_generators--source--__codelineno-0-780">780</a></span>
+<span class="normal"><a href="#spgrep.symmetry.pointgroup.get_generators--source--__codelineno-0-781">781</a></span>
+<span class="normal"><a href="#spgrep.symmetry.pointgroup.get_generators--source--__codelineno-0-782">782</a></span>
+<span class="normal"><a href="#spgrep.symmetry.pointgroup.get_generators--source--__codelineno-0-783">783</a></span></pre></div></td><td class="code"><div><pre><span></span><code><span id="spgrep.symmetry.pointgroup.get_generators--source--__span-0-780"><a id="spgrep.symmetry.pointgroup.get_generators--source--__codelineno-0-780" name="spgrep.symmetry.pointgroup.get_generators--source--__codelineno-0-780"></a><span class="k">def</span><span class="w"> </span><span class="nf">get_generators</span><span class="p">(</span><span class="n">pg_symbol</span><span class="p">,</span> <span class="n">idx</span><span class="p">):</span>
+</span><span id="spgrep.symmetry.pointgroup.get_generators--source--__span-0-781"><a id="spgrep.symmetry.pointgroup.get_generators--source--__codelineno-0-781" name="spgrep.symmetry.pointgroup.get_generators--source--__codelineno-0-781"></a><span class="w">    </span><span class="sd">"""Return indices of symmetry operations which generate given point group."""</span>
+</span><span id="spgrep.symmetry.pointgroup.get_generators--source--__span-0-782"><a id="spgrep.symmetry.pointgroup.get_generators--source--__codelineno-0-782" name="spgrep.symmetry.pointgroup.get_generators--source--__codelineno-0-782"></a>    <span class="n">_</span><span class="p">,</span> <span class="n">_</span><span class="p">,</span> <span class="n">gens</span> <span class="o">=</span> <span class="n">_get_generators</span><span class="p">(</span><span class="n">pg_symbol</span><span class="p">,</span> <span class="n">idx</span><span class="p">,</span> <span class="p">[])</span>
+</span><span id="spgrep.symmetry.pointgroup.get_generators--source--__span-0-783"><a id="spgrep.symmetry.pointgroup.get_generators--source--__codelineno-0-783" name="spgrep.symmetry.pointgroup.get_generators--source--__codelineno-0-783"></a>    <span class="k">return</span> <span class="n">gens</span>
 </span></code></pre></div></td></tr></table></div>
             </details>
     </div>
@@ -5641,79 +5732,73 @@ Then, <span class="arithmatex">\(G_{i}\)</span> is normal subgroup of <span clas
 
             <details class="mkdocstrings-source">
               <summary>Source code in <code>src/spgrep/symmetry/pointgroup.py</code></summary>
-              <div class="language-python highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal"><a href="#spgrep.symmetry.pointgroup.get_pointgroup_chain_generators--source--__codelineno-0-681">681</a></span>
-<span class="normal"><a href="#spgrep.symmetry.pointgroup.get_pointgroup_chain_generators--source--__codelineno-0-682">682</a></span>
-<span class="normal"><a href="#spgrep.symmetry.pointgroup.get_pointgroup_chain_generators--source--__codelineno-0-683">683</a></span>
-<span class="normal"><a href="#spgrep.symmetry.pointgroup.get_pointgroup_chain_generators--source--__codelineno-0-684">684</a></span>
-<span class="normal"><a href="#spgrep.symmetry.pointgroup.get_pointgroup_chain_generators--source--__codelineno-0-685">685</a></span>
-<span class="normal"><a href="#spgrep.symmetry.pointgroup.get_pointgroup_chain_generators--source--__codelineno-0-686">686</a></span>
-<span class="normal"><a href="#spgrep.symmetry.pointgroup.get_pointgroup_chain_generators--source--__codelineno-0-687">687</a></span>
-<span class="normal"><a href="#spgrep.symmetry.pointgroup.get_pointgroup_chain_generators--source--__codelineno-0-688">688</a></span>
-<span class="normal"><a href="#spgrep.symmetry.pointgroup.get_pointgroup_chain_generators--source--__codelineno-0-689">689</a></span>
-<span class="normal"><a href="#spgrep.symmetry.pointgroup.get_pointgroup_chain_generators--source--__codelineno-0-690">690</a></span>
-<span class="normal"><a href="#spgrep.symmetry.pointgroup.get_pointgroup_chain_generators--source--__codelineno-0-691">691</a></span>
-<span class="normal"><a href="#spgrep.symmetry.pointgroup.get_pointgroup_chain_generators--source--__codelineno-0-692">692</a></span>
-<span class="normal"><a href="#spgrep.symmetry.pointgroup.get_pointgroup_chain_generators--source--__codelineno-0-693">693</a></span>
-<span class="normal"><a href="#spgrep.symmetry.pointgroup.get_pointgroup_chain_generators--source--__codelineno-0-694">694</a></span>
-<span class="normal"><a href="#spgrep.symmetry.pointgroup.get_pointgroup_chain_generators--source--__codelineno-0-695">695</a></span>
-<span class="normal"><a href="#spgrep.symmetry.pointgroup.get_pointgroup_chain_generators--source--__codelineno-0-696">696</a></span>
-<span class="normal"><a href="#spgrep.symmetry.pointgroup.get_pointgroup_chain_generators--source--__codelineno-0-697">697</a></span>
-<span class="normal"><a href="#spgrep.symmetry.pointgroup.get_pointgroup_chain_generators--source--__codelineno-0-698">698</a></span>
-<span class="normal"><a href="#spgrep.symmetry.pointgroup.get_pointgroup_chain_generators--source--__codelineno-0-699">699</a></span>
-<span class="normal"><a href="#spgrep.symmetry.pointgroup.get_pointgroup_chain_generators--source--__codelineno-0-700">700</a></span>
-<span class="normal"><a href="#spgrep.symmetry.pointgroup.get_pointgroup_chain_generators--source--__codelineno-0-701">701</a></span>
-<span class="normal"><a href="#spgrep.symmetry.pointgroup.get_pointgroup_chain_generators--source--__codelineno-0-702">702</a></span>
-<span class="normal"><a href="#spgrep.symmetry.pointgroup.get_pointgroup_chain_generators--source--__codelineno-0-703">703</a></span>
-<span class="normal"><a href="#spgrep.symmetry.pointgroup.get_pointgroup_chain_generators--source--__codelineno-0-704">704</a></span>
-<span class="normal"><a href="#spgrep.symmetry.pointgroup.get_pointgroup_chain_generators--source--__codelineno-0-705">705</a></span>
-<span class="normal"><a href="#spgrep.symmetry.pointgroup.get_pointgroup_chain_generators--source--__codelineno-0-706">706</a></span>
-<span class="normal"><a href="#spgrep.symmetry.pointgroup.get_pointgroup_chain_generators--source--__codelineno-0-707">707</a></span>
-<span class="normal"><a href="#spgrep.symmetry.pointgroup.get_pointgroup_chain_generators--source--__codelineno-0-708">708</a></span>
-<span class="normal"><a href="#spgrep.symmetry.pointgroup.get_pointgroup_chain_generators--source--__codelineno-0-709">709</a></span>
-<span class="normal"><a href="#spgrep.symmetry.pointgroup.get_pointgroup_chain_generators--source--__codelineno-0-710">710</a></span>
-<span class="normal"><a href="#spgrep.symmetry.pointgroup.get_pointgroup_chain_generators--source--__codelineno-0-711">711</a></span>
-<span class="normal"><a href="#spgrep.symmetry.pointgroup.get_pointgroup_chain_generators--source--__codelineno-0-712">712</a></span>
-<span class="normal"><a href="#spgrep.symmetry.pointgroup.get_pointgroup_chain_generators--source--__codelineno-0-713">713</a></span>
-<span class="normal"><a href="#spgrep.symmetry.pointgroup.get_pointgroup_chain_generators--source--__codelineno-0-714">714</a></span>
-<span class="normal"><a href="#spgrep.symmetry.pointgroup.get_pointgroup_chain_generators--source--__codelineno-0-715">715</a></span>
-<span class="normal"><a href="#spgrep.symmetry.pointgroup.get_pointgroup_chain_generators--source--__codelineno-0-716">716</a></span>
-<span class="normal"><a href="#spgrep.symmetry.pointgroup.get_pointgroup_chain_generators--source--__codelineno-0-717">717</a></span></pre></div></td><td class="code"><div><pre><span></span><code><span id="spgrep.symmetry.pointgroup.get_pointgroup_chain_generators--source--__span-0-681"><a id="spgrep.symmetry.pointgroup.get_pointgroup_chain_generators--source--__codelineno-0-681" name="spgrep.symmetry.pointgroup.get_pointgroup_chain_generators--source--__codelineno-0-681"></a><span class="k">def</span><span class="w"> </span><span class="nf">get_pointgroup_chain_generators</span><span class="p">(</span><span class="n">prim_rotations</span><span class="p">:</span> <span class="n">NDArrayInt</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">list</span><span class="p">[</span><span class="nb">int</span><span class="p">]:</span>
-</span><span id="spgrep.symmetry.pointgroup.get_pointgroup_chain_generators--source--__span-0-682"><a id="spgrep.symmetry.pointgroup.get_pointgroup_chain_generators--source--__codelineno-0-682" name="spgrep.symmetry.pointgroup.get_pointgroup_chain_generators--source--__codelineno-0-682"></a><span class="w">    </span><span class="sa">r</span><span class="sd">"""Calculate generators of given crystallographic point group in primitive basis.</span>
-</span><span id="spgrep.symmetry.pointgroup.get_pointgroup_chain_generators--source--__span-0-683"><a id="spgrep.symmetry.pointgroup.get_pointgroup_chain_generators--source--__codelineno-0-683" name="spgrep.symmetry.pointgroup.get_pointgroup_chain_generators--source--__codelineno-0-683"></a>
-</span><span id="spgrep.symmetry.pointgroup.get_pointgroup_chain_generators--source--__span-0-684"><a id="spgrep.symmetry.pointgroup.get_pointgroup_chain_generators--source--__codelineno-0-684" name="spgrep.symmetry.pointgroup.get_pointgroup_chain_generators--source--__codelineno-0-684"></a><span class="sd">    The returned generators give a normal series whose factor groups are all Abelian.</span>
-</span><span id="spgrep.symmetry.pointgroup.get_pointgroup_chain_generators--source--__span-0-685"><a id="spgrep.symmetry.pointgroup.get_pointgroup_chain_generators--source--__codelineno-0-685" name="spgrep.symmetry.pointgroup.get_pointgroup_chain_generators--source--__codelineno-0-685"></a>
-</span><span id="spgrep.symmetry.pointgroup.get_pointgroup_chain_generators--source--__span-0-686"><a id="spgrep.symmetry.pointgroup.get_pointgroup_chain_generators--source--__codelineno-0-686" name="spgrep.symmetry.pointgroup.get_pointgroup_chain_generators--source--__codelineno-0-686"></a><span class="sd">    Parameters</span>
-</span><span id="spgrep.symmetry.pointgroup.get_pointgroup_chain_generators--source--__span-0-687"><a id="spgrep.symmetry.pointgroup.get_pointgroup_chain_generators--source--__codelineno-0-687" name="spgrep.symmetry.pointgroup.get_pointgroup_chain_generators--source--__codelineno-0-687"></a><span class="sd">    ----------</span>
-</span><span id="spgrep.symmetry.pointgroup.get_pointgroup_chain_generators--source--__span-0-688"><a id="spgrep.symmetry.pointgroup.get_pointgroup_chain_generators--source--__codelineno-0-688" name="spgrep.symmetry.pointgroup.get_pointgroup_chain_generators--source--__codelineno-0-688"></a><span class="sd">    prim_rotations: (order, 3, 3)</span>
-</span><span id="spgrep.symmetry.pointgroup.get_pointgroup_chain_generators--source--__span-0-689"><a id="spgrep.symmetry.pointgroup.get_pointgroup_chain_generators--source--__codelineno-0-689" name="spgrep.symmetry.pointgroup.get_pointgroup_chain_generators--source--__codelineno-0-689"></a>
-</span><span id="spgrep.symmetry.pointgroup.get_pointgroup_chain_generators--source--__span-0-690"><a id="spgrep.symmetry.pointgroup.get_pointgroup_chain_generators--source--__codelineno-0-690" name="spgrep.symmetry.pointgroup.get_pointgroup_chain_generators--source--__codelineno-0-690"></a><span class="sd">    Returns</span>
-</span><span id="spgrep.symmetry.pointgroup.get_pointgroup_chain_generators--source--__span-0-691"><a id="spgrep.symmetry.pointgroup.get_pointgroup_chain_generators--source--__codelineno-0-691" name="spgrep.symmetry.pointgroup.get_pointgroup_chain_generators--source--__codelineno-0-691"></a><span class="sd">    -------</span>
-</span><span id="spgrep.symmetry.pointgroup.get_pointgroup_chain_generators--source--__span-0-692"><a id="spgrep.symmetry.pointgroup.get_pointgroup_chain_generators--source--__codelineno-0-692" name="spgrep.symmetry.pointgroup.get_pointgroup_chain_generators--source--__codelineno-0-692"></a><span class="sd">    generators: list[int]</span>
-</span><span id="spgrep.symmetry.pointgroup.get_pointgroup_chain_generators--source--__span-0-693"><a id="spgrep.symmetry.pointgroup.get_pointgroup_chain_generators--source--__codelineno-0-693" name="spgrep.symmetry.pointgroup.get_pointgroup_chain_generators--source--__codelineno-0-693"></a><span class="sd">        Let $G_{0} := G$ and $G_{i} := G_{i-1} / \langle$ ``solvable_chain_generators[i]`` $\rangle$ (i = 0, 1, ...).</span>
-</span><span id="spgrep.symmetry.pointgroup.get_pointgroup_chain_generators--source--__span-0-694"><a id="spgrep.symmetry.pointgroup.get_pointgroup_chain_generators--source--__codelineno-0-694" name="spgrep.symmetry.pointgroup.get_pointgroup_chain_generators--source--__codelineno-0-694"></a><span class="sd">        Then, $G_{i}$ is normal subgroup of $G_{i-1}$ and factor group $G_{i-1}/G_{i}$ is Abelian.</span>
-</span><span id="spgrep.symmetry.pointgroup.get_pointgroup_chain_generators--source--__span-0-695"><a id="spgrep.symmetry.pointgroup.get_pointgroup_chain_generators--source--__codelineno-0-695" name="spgrep.symmetry.pointgroup.get_pointgroup_chain_generators--source--__codelineno-0-695"></a><span class="sd">    """</span>
-</span><span id="spgrep.symmetry.pointgroup.get_pointgroup_chain_generators--source--__span-0-696"><a id="spgrep.symmetry.pointgroup.get_pointgroup_chain_generators--source--__codelineno-0-696" name="spgrep.symmetry.pointgroup.get_pointgroup_chain_generators--source--__codelineno-0-696"></a>    <span class="n">pg_symbol</span><span class="p">,</span> <span class="n">_</span><span class="p">,</span> <span class="n">P</span> <span class="o">=</span> <span class="n">get_pointgroup</span><span class="p">(</span><span class="n">prim_rotations</span><span class="p">)</span>
-</span><span id="spgrep.symmetry.pointgroup.get_pointgroup_chain_generators--source--__span-0-697"><a id="spgrep.symmetry.pointgroup.get_pointgroup_chain_generators--source--__codelineno-0-697" name="spgrep.symmetry.pointgroup.get_pointgroup_chain_generators--source--__codelineno-0-697"></a>    <span class="n">Pinv</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">linalg</span><span class="o">.</span><span class="n">inv</span><span class="p">(</span><span class="n">P</span><span class="p">)</span>
-</span><span id="spgrep.symmetry.pointgroup.get_pointgroup_chain_generators--source--__span-0-698"><a id="spgrep.symmetry.pointgroup.get_pointgroup_chain_generators--source--__codelineno-0-698" name="spgrep.symmetry.pointgroup.get_pointgroup_chain_generators--source--__codelineno-0-698"></a>
-</span><span id="spgrep.symmetry.pointgroup.get_pointgroup_chain_generators--source--__span-0-699"><a id="spgrep.symmetry.pointgroup.get_pointgroup_chain_generators--source--__codelineno-0-699" name="spgrep.symmetry.pointgroup.get_pointgroup_chain_generators--source--__codelineno-0-699"></a>    <span class="c1"># Match given crystallographic point group with standardized ones in primitive basis.</span>
-</span><span id="spgrep.symmetry.pointgroup.get_pointgroup_chain_generators--source--__span-0-700"><a id="spgrep.symmetry.pointgroup.get_pointgroup_chain_generators--source--__codelineno-0-700" name="spgrep.symmetry.pointgroup.get_pointgroup_chain_generators--source--__codelineno-0-700"></a>    <span class="n">order</span> <span class="o">=</span> <span class="nb">len</span><span class="p">(</span><span class="n">prim_rotations</span><span class="p">)</span>
-</span><span id="spgrep.symmetry.pointgroup.get_pointgroup_chain_generators--source--__span-0-701"><a id="spgrep.symmetry.pointgroup.get_pointgroup_chain_generators--source--__codelineno-0-701" name="spgrep.symmetry.pointgroup.get_pointgroup_chain_generators--source--__codelineno-0-701"></a>    <span class="k">for</span> <span class="n">idx</span><span class="p">,</span> <span class="n">std_rotations</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="n">pg_dataset</span><span class="p">[</span><span class="n">pg_symbol</span><span class="p">]):</span>
-</span><span id="spgrep.symmetry.pointgroup.get_pointgroup_chain_generators--source--__span-0-702"><a id="spgrep.symmetry.pointgroup.get_pointgroup_chain_generators--source--__codelineno-0-702" name="spgrep.symmetry.pointgroup.get_pointgroup_chain_generators--source--__codelineno-0-702"></a>        <span class="n">matched</span> <span class="o">=</span> <span class="p">[</span><span class="n">ndarray2d_to_integer_tuple</span><span class="p">(</span><span class="n">Pinv</span> <span class="o">@</span> <span class="n">r</span> <span class="o">@</span> <span class="n">P</span><span class="p">)</span> <span class="k">for</span> <span class="n">r</span> <span class="ow">in</span> <span class="n">prim_rotations</span><span class="p">]</span>
-</span><span id="spgrep.symmetry.pointgroup.get_pointgroup_chain_generators--source--__span-0-703"><a id="spgrep.symmetry.pointgroup.get_pointgroup_chain_generators--source--__codelineno-0-703" name="spgrep.symmetry.pointgroup.get_pointgroup_chain_generators--source--__codelineno-0-703"></a>
-</span><span id="spgrep.symmetry.pointgroup.get_pointgroup_chain_generators--source--__span-0-704"><a id="spgrep.symmetry.pointgroup.get_pointgroup_chain_generators--source--__codelineno-0-704" name="spgrep.symmetry.pointgroup.get_pointgroup_chain_generators--source--__codelineno-0-704"></a>        <span class="n">success</span> <span class="o">=</span> <span class="kc">True</span>
-</span><span id="spgrep.symmetry.pointgroup.get_pointgroup_chain_generators--source--__span-0-705"><a id="spgrep.symmetry.pointgroup.get_pointgroup_chain_generators--source--__codelineno-0-705" name="spgrep.symmetry.pointgroup.get_pointgroup_chain_generators--source--__codelineno-0-705"></a>        <span class="n">mapping</span> <span class="o">=</span> <span class="p">[</span><span class="o">-</span><span class="mi">1</span> <span class="k">for</span> <span class="n">_</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">order</span><span class="p">)]</span>  <span class="c1"># s.t. prim_rotations[mapping[i]] == std_rotations[i]</span>
-</span><span id="spgrep.symmetry.pointgroup.get_pointgroup_chain_generators--source--__span-0-706"><a id="spgrep.symmetry.pointgroup.get_pointgroup_chain_generators--source--__codelineno-0-706" name="spgrep.symmetry.pointgroup.get_pointgroup_chain_generators--source--__codelineno-0-706"></a>        <span class="k">for</span> <span class="n">i</span><span class="p">,</span> <span class="n">ri</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="n">std_rotations</span><span class="p">):</span>
-</span><span id="spgrep.symmetry.pointgroup.get_pointgroup_chain_generators--source--__span-0-707"><a id="spgrep.symmetry.pointgroup.get_pointgroup_chain_generators--source--__codelineno-0-707" name="spgrep.symmetry.pointgroup.get_pointgroup_chain_generators--source--__codelineno-0-707"></a>            <span class="k">try</span><span class="p">:</span>
-</span><span id="spgrep.symmetry.pointgroup.get_pointgroup_chain_generators--source--__span-0-708"><a id="spgrep.symmetry.pointgroup.get_pointgroup_chain_generators--source--__codelineno-0-708" name="spgrep.symmetry.pointgroup.get_pointgroup_chain_generators--source--__codelineno-0-708"></a>                <span class="n">j</span> <span class="o">=</span> <span class="n">matched</span><span class="o">.</span><span class="n">index</span><span class="p">(</span><span class="n">ri</span><span class="p">)</span>  <span class="c1"># type: ignore</span>
-</span><span id="spgrep.symmetry.pointgroup.get_pointgroup_chain_generators--source--__span-0-709"><a id="spgrep.symmetry.pointgroup.get_pointgroup_chain_generators--source--__codelineno-0-709" name="spgrep.symmetry.pointgroup.get_pointgroup_chain_generators--source--__codelineno-0-709"></a>            <span class="k">except</span> <span class="ne">ValueError</span><span class="p">:</span>
-</span><span id="spgrep.symmetry.pointgroup.get_pointgroup_chain_generators--source--__span-0-710"><a id="spgrep.symmetry.pointgroup.get_pointgroup_chain_generators--source--__codelineno-0-710" name="spgrep.symmetry.pointgroup.get_pointgroup_chain_generators--source--__codelineno-0-710"></a>                <span class="n">success</span> <span class="o">=</span> <span class="kc">False</span>
-</span><span id="spgrep.symmetry.pointgroup.get_pointgroup_chain_generators--source--__span-0-711"><a id="spgrep.symmetry.pointgroup.get_pointgroup_chain_generators--source--__codelineno-0-711" name="spgrep.symmetry.pointgroup.get_pointgroup_chain_generators--source--__codelineno-0-711"></a>                <span class="k">break</span>
-</span><span id="spgrep.symmetry.pointgroup.get_pointgroup_chain_generators--source--__span-0-712"><a id="spgrep.symmetry.pointgroup.get_pointgroup_chain_generators--source--__codelineno-0-712" name="spgrep.symmetry.pointgroup.get_pointgroup_chain_generators--source--__codelineno-0-712"></a>            <span class="n">mapping</span><span class="p">[</span><span class="n">i</span><span class="p">]</span> <span class="o">=</span> <span class="n">j</span>
-</span><span id="spgrep.symmetry.pointgroup.get_pointgroup_chain_generators--source--__span-0-713"><a id="spgrep.symmetry.pointgroup.get_pointgroup_chain_generators--source--__codelineno-0-713" name="spgrep.symmetry.pointgroup.get_pointgroup_chain_generators--source--__codelineno-0-713"></a>        <span class="k">if</span> <span class="n">success</span><span class="p">:</span>
-</span><span id="spgrep.symmetry.pointgroup.get_pointgroup_chain_generators--source--__span-0-714"><a id="spgrep.symmetry.pointgroup.get_pointgroup_chain_generators--source--__codelineno-0-714" name="spgrep.symmetry.pointgroup.get_pointgroup_chain_generators--source--__codelineno-0-714"></a>            <span class="n">generators</span> <span class="o">=</span> <span class="n">get_generators</span><span class="p">(</span><span class="n">pg_symbol</span><span class="p">,</span> <span class="n">idx</span><span class="p">)</span>
-</span><span id="spgrep.symmetry.pointgroup.get_pointgroup_chain_generators--source--__span-0-715"><a id="spgrep.symmetry.pointgroup.get_pointgroup_chain_generators--source--__codelineno-0-715" name="spgrep.symmetry.pointgroup.get_pointgroup_chain_generators--source--__codelineno-0-715"></a>            <span class="k">return</span> <span class="p">[</span><span class="n">mapping</span><span class="p">[</span><span class="n">g</span><span class="p">]</span> <span class="k">for</span> <span class="n">g</span> <span class="ow">in</span> <span class="n">generators</span><span class="p">]</span>
-</span><span id="spgrep.symmetry.pointgroup.get_pointgroup_chain_generators--source--__span-0-716"><a id="spgrep.symmetry.pointgroup.get_pointgroup_chain_generators--source--__codelineno-0-716" name="spgrep.symmetry.pointgroup.get_pointgroup_chain_generators--source--__codelineno-0-716"></a>
-</span><span id="spgrep.symmetry.pointgroup.get_pointgroup_chain_generators--source--__span-0-717"><a id="spgrep.symmetry.pointgroup.get_pointgroup_chain_generators--source--__codelineno-0-717" name="spgrep.symmetry.pointgroup.get_pointgroup_chain_generators--source--__codelineno-0-717"></a>    <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"Failed to match with tabulated point groups."</span><span class="p">)</span>
+              <div class="language-python highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal"><a href="#spgrep.symmetry.pointgroup.get_pointgroup_chain_generators--source--__codelineno-0-796">796</a></span>
+<span class="normal"><a href="#spgrep.symmetry.pointgroup.get_pointgroup_chain_generators--source--__codelineno-0-797">797</a></span>
+<span class="normal"><a href="#spgrep.symmetry.pointgroup.get_pointgroup_chain_generators--source--__codelineno-0-798">798</a></span>
+<span class="normal"><a href="#spgrep.symmetry.pointgroup.get_pointgroup_chain_generators--source--__codelineno-0-799">799</a></span>
+<span class="normal"><a href="#spgrep.symmetry.pointgroup.get_pointgroup_chain_generators--source--__codelineno-0-800">800</a></span>
+<span class="normal"><a href="#spgrep.symmetry.pointgroup.get_pointgroup_chain_generators--source--__codelineno-0-801">801</a></span>
+<span class="normal"><a href="#spgrep.symmetry.pointgroup.get_pointgroup_chain_generators--source--__codelineno-0-802">802</a></span>
+<span class="normal"><a href="#spgrep.symmetry.pointgroup.get_pointgroup_chain_generators--source--__codelineno-0-803">803</a></span>
+<span class="normal"><a href="#spgrep.symmetry.pointgroup.get_pointgroup_chain_generators--source--__codelineno-0-804">804</a></span>
+<span class="normal"><a href="#spgrep.symmetry.pointgroup.get_pointgroup_chain_generators--source--__codelineno-0-805">805</a></span>
+<span class="normal"><a href="#spgrep.symmetry.pointgroup.get_pointgroup_chain_generators--source--__codelineno-0-806">806</a></span>
+<span class="normal"><a href="#spgrep.symmetry.pointgroup.get_pointgroup_chain_generators--source--__codelineno-0-807">807</a></span>
+<span class="normal"><a href="#spgrep.symmetry.pointgroup.get_pointgroup_chain_generators--source--__codelineno-0-808">808</a></span>
+<span class="normal"><a href="#spgrep.symmetry.pointgroup.get_pointgroup_chain_generators--source--__codelineno-0-809">809</a></span>
+<span class="normal"><a href="#spgrep.symmetry.pointgroup.get_pointgroup_chain_generators--source--__codelineno-0-810">810</a></span>
+<span class="normal"><a href="#spgrep.symmetry.pointgroup.get_pointgroup_chain_generators--source--__codelineno-0-811">811</a></span>
+<span class="normal"><a href="#spgrep.symmetry.pointgroup.get_pointgroup_chain_generators--source--__codelineno-0-812">812</a></span>
+<span class="normal"><a href="#spgrep.symmetry.pointgroup.get_pointgroup_chain_generators--source--__codelineno-0-813">813</a></span>
+<span class="normal"><a href="#spgrep.symmetry.pointgroup.get_pointgroup_chain_generators--source--__codelineno-0-814">814</a></span>
+<span class="normal"><a href="#spgrep.symmetry.pointgroup.get_pointgroup_chain_generators--source--__codelineno-0-815">815</a></span>
+<span class="normal"><a href="#spgrep.symmetry.pointgroup.get_pointgroup_chain_generators--source--__codelineno-0-816">816</a></span>
+<span class="normal"><a href="#spgrep.symmetry.pointgroup.get_pointgroup_chain_generators--source--__codelineno-0-817">817</a></span>
+<span class="normal"><a href="#spgrep.symmetry.pointgroup.get_pointgroup_chain_generators--source--__codelineno-0-818">818</a></span>
+<span class="normal"><a href="#spgrep.symmetry.pointgroup.get_pointgroup_chain_generators--source--__codelineno-0-819">819</a></span>
+<span class="normal"><a href="#spgrep.symmetry.pointgroup.get_pointgroup_chain_generators--source--__codelineno-0-820">820</a></span>
+<span class="normal"><a href="#spgrep.symmetry.pointgroup.get_pointgroup_chain_generators--source--__codelineno-0-821">821</a></span>
+<span class="normal"><a href="#spgrep.symmetry.pointgroup.get_pointgroup_chain_generators--source--__codelineno-0-822">822</a></span>
+<span class="normal"><a href="#spgrep.symmetry.pointgroup.get_pointgroup_chain_generators--source--__codelineno-0-823">823</a></span>
+<span class="normal"><a href="#spgrep.symmetry.pointgroup.get_pointgroup_chain_generators--source--__codelineno-0-824">824</a></span>
+<span class="normal"><a href="#spgrep.symmetry.pointgroup.get_pointgroup_chain_generators--source--__codelineno-0-825">825</a></span>
+<span class="normal"><a href="#spgrep.symmetry.pointgroup.get_pointgroup_chain_generators--source--__codelineno-0-826">826</a></span>
+<span class="normal"><a href="#spgrep.symmetry.pointgroup.get_pointgroup_chain_generators--source--__codelineno-0-827">827</a></span>
+<span class="normal"><a href="#spgrep.symmetry.pointgroup.get_pointgroup_chain_generators--source--__codelineno-0-828">828</a></span>
+<span class="normal"><a href="#spgrep.symmetry.pointgroup.get_pointgroup_chain_generators--source--__codelineno-0-829">829</a></span></pre></div></td><td class="code"><div><pre><span></span><code><span id="spgrep.symmetry.pointgroup.get_pointgroup_chain_generators--source--__span-0-796"><a id="spgrep.symmetry.pointgroup.get_pointgroup_chain_generators--source--__codelineno-0-796" name="spgrep.symmetry.pointgroup.get_pointgroup_chain_generators--source--__codelineno-0-796"></a><span class="k">def</span><span class="w"> </span><span class="nf">get_pointgroup_chain_generators</span><span class="p">(</span><span class="n">prim_rotations</span><span class="p">:</span> <span class="n">NDArrayInt</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">list</span><span class="p">[</span><span class="nb">int</span><span class="p">]:</span>
+</span><span id="spgrep.symmetry.pointgroup.get_pointgroup_chain_generators--source--__span-0-797"><a id="spgrep.symmetry.pointgroup.get_pointgroup_chain_generators--source--__codelineno-0-797" name="spgrep.symmetry.pointgroup.get_pointgroup_chain_generators--source--__codelineno-0-797"></a><span class="w">    </span><span class="sa">r</span><span class="sd">"""Calculate generators of given crystallographic point group in primitive basis.</span>
+</span><span id="spgrep.symmetry.pointgroup.get_pointgroup_chain_generators--source--__span-0-798"><a id="spgrep.symmetry.pointgroup.get_pointgroup_chain_generators--source--__codelineno-0-798" name="spgrep.symmetry.pointgroup.get_pointgroup_chain_generators--source--__codelineno-0-798"></a>
+</span><span id="spgrep.symmetry.pointgroup.get_pointgroup_chain_generators--source--__span-0-799"><a id="spgrep.symmetry.pointgroup.get_pointgroup_chain_generators--source--__codelineno-0-799" name="spgrep.symmetry.pointgroup.get_pointgroup_chain_generators--source--__codelineno-0-799"></a><span class="sd">    The returned generators give a normal series whose factor groups are all Abelian.</span>
+</span><span id="spgrep.symmetry.pointgroup.get_pointgroup_chain_generators--source--__span-0-800"><a id="spgrep.symmetry.pointgroup.get_pointgroup_chain_generators--source--__codelineno-0-800" name="spgrep.symmetry.pointgroup.get_pointgroup_chain_generators--source--__codelineno-0-800"></a>
+</span><span id="spgrep.symmetry.pointgroup.get_pointgroup_chain_generators--source--__span-0-801"><a id="spgrep.symmetry.pointgroup.get_pointgroup_chain_generators--source--__codelineno-0-801" name="spgrep.symmetry.pointgroup.get_pointgroup_chain_generators--source--__codelineno-0-801"></a><span class="sd">    Parameters</span>
+</span><span id="spgrep.symmetry.pointgroup.get_pointgroup_chain_generators--source--__span-0-802"><a id="spgrep.symmetry.pointgroup.get_pointgroup_chain_generators--source--__codelineno-0-802" name="spgrep.symmetry.pointgroup.get_pointgroup_chain_generators--source--__codelineno-0-802"></a><span class="sd">    ----------</span>
+</span><span id="spgrep.symmetry.pointgroup.get_pointgroup_chain_generators--source--__span-0-803"><a id="spgrep.symmetry.pointgroup.get_pointgroup_chain_generators--source--__codelineno-0-803" name="spgrep.symmetry.pointgroup.get_pointgroup_chain_generators--source--__codelineno-0-803"></a><span class="sd">    prim_rotations: (order, 3, 3)</span>
+</span><span id="spgrep.symmetry.pointgroup.get_pointgroup_chain_generators--source--__span-0-804"><a id="spgrep.symmetry.pointgroup.get_pointgroup_chain_generators--source--__codelineno-0-804" name="spgrep.symmetry.pointgroup.get_pointgroup_chain_generators--source--__codelineno-0-804"></a>
+</span><span id="spgrep.symmetry.pointgroup.get_pointgroup_chain_generators--source--__span-0-805"><a id="spgrep.symmetry.pointgroup.get_pointgroup_chain_generators--source--__codelineno-0-805" name="spgrep.symmetry.pointgroup.get_pointgroup_chain_generators--source--__codelineno-0-805"></a><span class="sd">    Returns</span>
+</span><span id="spgrep.symmetry.pointgroup.get_pointgroup_chain_generators--source--__span-0-806"><a id="spgrep.symmetry.pointgroup.get_pointgroup_chain_generators--source--__codelineno-0-806" name="spgrep.symmetry.pointgroup.get_pointgroup_chain_generators--source--__codelineno-0-806"></a><span class="sd">    -------</span>
+</span><span id="spgrep.symmetry.pointgroup.get_pointgroup_chain_generators--source--__span-0-807"><a id="spgrep.symmetry.pointgroup.get_pointgroup_chain_generators--source--__codelineno-0-807" name="spgrep.symmetry.pointgroup.get_pointgroup_chain_generators--source--__codelineno-0-807"></a><span class="sd">    generators: list[int]</span>
+</span><span id="spgrep.symmetry.pointgroup.get_pointgroup_chain_generators--source--__span-0-808"><a id="spgrep.symmetry.pointgroup.get_pointgroup_chain_generators--source--__codelineno-0-808" name="spgrep.symmetry.pointgroup.get_pointgroup_chain_generators--source--__codelineno-0-808"></a><span class="sd">        Let $G_{0} := G$ and $G_{i} := G_{i-1} / \langle$ ``solvable_chain_generators[i]`` $\rangle$ (i = 0, 1, ...).</span>
+</span><span id="spgrep.symmetry.pointgroup.get_pointgroup_chain_generators--source--__span-0-809"><a id="spgrep.symmetry.pointgroup.get_pointgroup_chain_generators--source--__codelineno-0-809" name="spgrep.symmetry.pointgroup.get_pointgroup_chain_generators--source--__codelineno-0-809"></a><span class="sd">        Then, $G_{i}$ is normal subgroup of $G_{i-1}$ and factor group $G_{i-1}/G_{i}$ is Abelian.</span>
+</span><span id="spgrep.symmetry.pointgroup.get_pointgroup_chain_generators--source--__span-0-810"><a id="spgrep.symmetry.pointgroup.get_pointgroup_chain_generators--source--__codelineno-0-810" name="spgrep.symmetry.pointgroup.get_pointgroup_chain_generators--source--__codelineno-0-810"></a><span class="sd">    """</span>
+</span><span id="spgrep.symmetry.pointgroup.get_pointgroup_chain_generators--source--__span-0-811"><a id="spgrep.symmetry.pointgroup.get_pointgroup_chain_generators--source--__codelineno-0-811" name="spgrep.symmetry.pointgroup.get_pointgroup_chain_generators--source--__codelineno-0-811"></a>    <span class="n">pointgroup</span> <span class="o">=</span> <span class="n">PointGroup</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">prim_rotations</span><span class="p">))</span>
+</span><span id="spgrep.symmetry.pointgroup.get_pointgroup_chain_generators--source--__span-0-812"><a id="spgrep.symmetry.pointgroup.get_pointgroup_chain_generators--source--__codelineno-0-812" name="spgrep.symmetry.pointgroup.get_pointgroup_chain_generators--source--__codelineno-0-812"></a>    <span class="n">tabulated</span> <span class="o">=</span> <span class="n">arithmetic_crystal_classes</span><span class="p">[</span><span class="n">pointgroup</span><span class="o">.</span><span class="n">arithmetic_number</span><span class="p">]</span>
+</span><span id="spgrep.symmetry.pointgroup.get_pointgroup_chain_generators--source--__span-0-813"><a id="spgrep.symmetry.pointgroup.get_pointgroup_chain_generators--source--__codelineno-0-813" name="spgrep.symmetry.pointgroup.get_pointgroup_chain_generators--source--__codelineno-0-813"></a>    <span class="n">tabulated_rotations</span> <span class="o">=</span> <span class="n">pg_dataset</span><span class="p">[</span><span class="n">tabulated</span><span class="o">.</span><span class="n">pg_symbol</span><span class="p">][</span><span class="n">tabulated</span><span class="o">.</span><span class="n">pg_index</span><span class="p">]</span>
+</span><span id="spgrep.symmetry.pointgroup.get_pointgroup_chain_generators--source--__span-0-814"><a id="spgrep.symmetry.pointgroup.get_pointgroup_chain_generators--source--__codelineno-0-814" name="spgrep.symmetry.pointgroup.get_pointgroup_chain_generators--source--__codelineno-0-814"></a>
+</span><span id="spgrep.symmetry.pointgroup.get_pointgroup_chain_generators--source--__span-0-815"><a id="spgrep.symmetry.pointgroup.get_pointgroup_chain_generators--source--__codelineno-0-815" name="spgrep.symmetry.pointgroup.get_pointgroup_chain_generators--source--__codelineno-0-815"></a>    <span class="c1"># Two changes of basis in a row: from the given primitive basis to moyopy's standard</span>
+</span><span id="spgrep.symmetry.pointgroup.get_pointgroup_chain_generators--source--__span-0-816"><a id="spgrep.symmetry.pointgroup.get_pointgroup_chain_generators--source--__codelineno-0-816" name="spgrep.symmetry.pointgroup.get_pointgroup_chain_generators--source--__codelineno-0-816"></a>    <span class="c1"># primitive basis, and from there to the conventional basis of ``pg_dataset``.</span>
+</span><span id="spgrep.symmetry.pointgroup.get_pointgroup_chain_generators--source--__span-0-817"><a id="spgrep.symmetry.pointgroup.get_pointgroup_chain_generators--source--__codelineno-0-817" name="spgrep.symmetry.pointgroup.get_pointgroup_chain_generators--source--__codelineno-0-817"></a>    <span class="n">input_to_std_prim</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">(</span><span class="n">pointgroup</span><span class="o">.</span><span class="n">prim_trans_mat</span><span class="p">)</span>
+</span><span id="spgrep.symmetry.pointgroup.get_pointgroup_chain_generators--source--__span-0-818"><a id="spgrep.symmetry.pointgroup.get_pointgroup_chain_generators--source--__codelineno-0-818" name="spgrep.symmetry.pointgroup.get_pointgroup_chain_generators--source--__codelineno-0-818"></a>    <span class="n">std_prim_to_conv</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">(</span><span class="n">centering_to_conventional_basis</span><span class="p">[</span><span class="n">tabulated</span><span class="o">.</span><span class="n">centering</span><span class="p">])</span>
+</span><span id="spgrep.symmetry.pointgroup.get_pointgroup_chain_generators--source--__span-0-819"><a id="spgrep.symmetry.pointgroup.get_pointgroup_chain_generators--source--__codelineno-0-819" name="spgrep.symmetry.pointgroup.get_pointgroup_chain_generators--source--__codelineno-0-819"></a>    <span class="n">input_to_conv</span> <span class="o">=</span> <span class="n">input_to_std_prim</span> <span class="o">@</span> <span class="n">std_prim_to_conv</span>
+</span><span id="spgrep.symmetry.pointgroup.get_pointgroup_chain_generators--source--__span-0-820"><a id="spgrep.symmetry.pointgroup.get_pointgroup_chain_generators--source--__codelineno-0-820" name="spgrep.symmetry.pointgroup.get_pointgroup_chain_generators--source--__codelineno-0-820"></a>    <span class="n">conv_to_input</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">linalg</span><span class="o">.</span><span class="n">inv</span><span class="p">(</span><span class="n">input_to_conv</span><span class="p">)</span>
+</span><span id="spgrep.symmetry.pointgroup.get_pointgroup_chain_generators--source--__span-0-821"><a id="spgrep.symmetry.pointgroup.get_pointgroup_chain_generators--source--__codelineno-0-821" name="spgrep.symmetry.pointgroup.get_pointgroup_chain_generators--source--__codelineno-0-821"></a>    <span class="n">conv_rotations</span> <span class="o">=</span> <span class="p">[</span>
+</span><span id="spgrep.symmetry.pointgroup.get_pointgroup_chain_generators--source--__span-0-822"><a id="spgrep.symmetry.pointgroup.get_pointgroup_chain_generators--source--__codelineno-0-822" name="spgrep.symmetry.pointgroup.get_pointgroup_chain_generators--source--__codelineno-0-822"></a>        <span class="n">ndarray2d_to_integer_tuple</span><span class="p">(</span><span class="n">conv_to_input</span> <span class="o">@</span> <span class="n">r</span> <span class="o">@</span> <span class="n">input_to_conv</span><span class="p">)</span> <span class="k">for</span> <span class="n">r</span> <span class="ow">in</span> <span class="n">prim_rotations</span>
+</span><span id="spgrep.symmetry.pointgroup.get_pointgroup_chain_generators--source--__span-0-823"><a id="spgrep.symmetry.pointgroup.get_pointgroup_chain_generators--source--__codelineno-0-823" name="spgrep.symmetry.pointgroup.get_pointgroup_chain_generators--source--__codelineno-0-823"></a>    <span class="p">]</span>
+</span><span id="spgrep.symmetry.pointgroup.get_pointgroup_chain_generators--source--__span-0-824"><a id="spgrep.symmetry.pointgroup.get_pointgroup_chain_generators--source--__codelineno-0-824" name="spgrep.symmetry.pointgroup.get_pointgroup_chain_generators--source--__codelineno-0-824"></a>
+</span><span id="spgrep.symmetry.pointgroup.get_pointgroup_chain_generators--source--__span-0-825"><a id="spgrep.symmetry.pointgroup.get_pointgroup_chain_generators--source--__codelineno-0-825" name="spgrep.symmetry.pointgroup.get_pointgroup_chain_generators--source--__codelineno-0-825"></a>    <span class="c1"># prim_rotations[mapping[i]], written in the conventional basis, is tabulated_rotations[i]</span>
+</span><span id="spgrep.symmetry.pointgroup.get_pointgroup_chain_generators--source--__span-0-826"><a id="spgrep.symmetry.pointgroup.get_pointgroup_chain_generators--source--__codelineno-0-826" name="spgrep.symmetry.pointgroup.get_pointgroup_chain_generators--source--__codelineno-0-826"></a>    <span class="n">mapping</span> <span class="o">=</span> <span class="p">[</span><span class="n">conv_rotations</span><span class="o">.</span><span class="n">index</span><span class="p">(</span><span class="n">ri</span><span class="p">)</span> <span class="k">for</span> <span class="n">ri</span> <span class="ow">in</span> <span class="n">tabulated_rotations</span><span class="p">]</span>  <span class="c1"># type: ignore</span>
+</span><span id="spgrep.symmetry.pointgroup.get_pointgroup_chain_generators--source--__span-0-827"><a id="spgrep.symmetry.pointgroup.get_pointgroup_chain_generators--source--__codelineno-0-827" name="spgrep.symmetry.pointgroup.get_pointgroup_chain_generators--source--__codelineno-0-827"></a>
+</span><span id="spgrep.symmetry.pointgroup.get_pointgroup_chain_generators--source--__span-0-828"><a id="spgrep.symmetry.pointgroup.get_pointgroup_chain_generators--source--__codelineno-0-828" name="spgrep.symmetry.pointgroup.get_pointgroup_chain_generators--source--__codelineno-0-828"></a>    <span class="n">generators</span> <span class="o">=</span> <span class="n">get_generators</span><span class="p">(</span><span class="n">tabulated</span><span class="o">.</span><span class="n">pg_symbol</span><span class="p">,</span> <span class="n">tabulated</span><span class="o">.</span><span class="n">pg_index</span><span class="p">)</span>
+</span><span id="spgrep.symmetry.pointgroup.get_pointgroup_chain_generators--source--__span-0-829"><a id="spgrep.symmetry.pointgroup.get_pointgroup_chain_generators--source--__codelineno-0-829" name="spgrep.symmetry.pointgroup.get_pointgroup_chain_generators--source--__codelineno-0-829"></a>    <span class="k">return</span> <span class="p">[</span><span class="n">mapping</span><span class="p">[</span><span class="n">g</span><span class="p">]</span> <span class="k">for</span> <span class="n">g</span> <span class="ow">in</span> <span class="n">generators</span><span class="p">]</span>
 </span></code></pre></div></td></tr></table></div>
             </details>
     </div>
