@@ -200,6 +200,45 @@ def test_irreps_in_another_primitive_basis(method, hall_number, to_another_basis
         )
 
 
+@pytest.mark.parametrize("method", [("Neto"), ("random")])
+def test_irreps_with_translations_shifted_by_lattice_vectors(method):
+    # I4/mmm (No. 139) in a primitive cell, at a k-point where 2k is not a reciprocal lattice vector
+    rotations, translations = get_symmetry_from_hall_number(424)
+    to_primitive = np.array(
+        [[-1 / 2, 1 / 2, 1 / 2], [1 / 2, -1 / 2, 1 / 2], [1 / 2, 1 / 2, -1 / 2]]
+    )
+    rotations, translations, kpoint = transform_symmetry_and_kpoint(
+        to_primitive, rotations, translations, np.array([0, 0, 1 / 2])
+    )
+    rotations, translations, _ = unique_primitive_symmetry(rotations, translations)
+
+    # Add a lattice vector to the translation of one of the two fourfold rotations, either of which
+    # made the sum of characters of squared operations exceed the order of the little co-group
+    fourfold_rotations = [
+        i
+        for i, rotation in enumerate(rotations)
+        if np.trace(rotation) == 1 and np.isclose(np.linalg.det(rotation), 1)
+    ]
+    assert len(fourfold_rotations) == 2
+    shifted_translations = translations.copy()
+    shifted_translations[fourfold_rotations[0]] += np.array([0, 0, 1])
+
+    irreps, mapping_little_group = get_spacegroup_irreps_from_primitive_symmetry(
+        rotations, shifted_translations, kpoint, method=method
+    )
+
+    assert sorted(irrep.shape[1] for irrep in irreps) == [1, 1, 1, 1, 2]
+    assert is_unique_irreps(irreps)
+    for irrep in irreps:
+        assert is_unitary(irrep)
+        assert check_spacegroup_representation(
+            rotations[mapping_little_group],
+            shifted_translations[mapping_little_group],
+            kpoint,
+            irrep,
+        )
+
+
 def test_kpoint_list_input_regression():
     # Regression for https://github.com/spglib/spgrep/issues/284
     # Passing kpoint as a Python list previously triggered list-concatenation
