@@ -12,6 +12,7 @@ from spgrep.spinor import (
     enumerate_spinor_small_representations,
     get_rotation_angle_and_axis,
     get_spinor_factor_system,
+    get_spinor_unitary_rotation,
 )
 from spgrep.symmetry.group import (
     check_cocycle_condition,
@@ -32,6 +33,14 @@ def test_rotation_angle_and_axis(cart_rotation, angle, cart_axis):
     angle_actual, cart_axis_actual = get_rotation_angle_and_axis(cart_rotation)
     assert np.isclose(angle_actual, angle)
     assert np.allclose(cart_axis_actual, cart_axis)
+
+
+@pytest.mark.parametrize("inversion", [1, -1])
+def test_spinor_threefold_rotation(hexagonal_lattice, inversion):
+    # A 120-degree turn about Cartesian z, optionally composed with inversion.
+    rotation = inversion * np.array([[0, -1, 0], [1, -1, 0], [0, 0, 1]])
+    expected = np.diag(np.exp(1j * np.array([-np.pi / 3, np.pi / 3])))
+    np.testing.assert_allclose(get_spinor_unitary_rotation(hexagonal_lattice, rotation), expected)
 
 
 def test_spinor_factor_system_symmorphic(C3v, hexagonal_lattice):

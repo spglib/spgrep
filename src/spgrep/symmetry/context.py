@@ -73,6 +73,17 @@ class CrystalFrame:
         """Convert a fractional direct vector to Cartesian coordinates."""
         return _vector(components, "components") @ self.lattice
 
+    def rotation_to_cartesian(self, rotations: ArrayLike) -> NDArrayFloat:
+        """Express direct fractional rotations of shape ``(..., 3, 3)`` in Cartesian axes.
+
+        Each matrix acts on column vectors. Only the linear part is transformed.
+        """
+        matrices = _real_array(rotations, "rotations")
+        if matrices.shape[-2:] != (3, 3):
+            raise ValueError("rotations must have shape (..., 3, 3).")
+        basis = self.lattice.T
+        return basis @ matrices @ np.linalg.inv(basis)
+
     def reciprocal_to_cartesian(
         self, components: ArrayLike, *, angular: bool = False
     ) -> NDArrayFloat:
@@ -197,6 +208,12 @@ class SpaceGroupContext:
         """Number of representatives, not the order of the infinite space group."""
         return len(self.rotations)
 
+    @property
+    def reciprocal_rotations(self) -> NDArrayInt:
+        """Integer inverse transposes acting on fractional reciprocal columns in operation order."""
+        inverse_indices = np.argmax(self.product_table == self.identity_index, axis=1)
+        return self.rotations[inverse_indices].transpose(0, 2, 1)
+
     def change_basis(
         self, transformation: ArrayLike, *, origin_shift: ArrayLike = (0, 0, 0)
     ) -> SpaceGroupContext:
@@ -268,7 +285,7 @@ class WaveVector:
     @property
     def operation_images(self) -> NDArrayFloat:
         """One unreduced image per operation: ``R^{-T} k``; duplicate arms are retained."""
-        return np.linalg.inv(self.context.rotations).transpose(0, 2, 1) @ self.fractional
+        return self.context.reciprocal_rotations @ self.fractional
 
     @property
     def mapping_little_group(self) -> NDArrayInt:
