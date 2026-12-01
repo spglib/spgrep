@@ -41,6 +41,7 @@ nav = [
       { "Intertwiner" = "formulation/algorithm/intertwiner.md" },
     ] },
     { "Symmetry-adapted basis" = "formulation/projection.md" },
+    { "Restricting a Γ representation to an invariant subspace" = "formulation/spin-constrained-tensors.md" },
   ] },
   { "API reference" = [
     "api/api.md",

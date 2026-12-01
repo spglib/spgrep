@@ -24,6 +24,9 @@ subgroup-chain enumeration. Read it when choosing an algorithm or studying the
 implementation. [Symmetry-adapted bases](projection.md) explains how projection
 extracts basis functions for a chosen irrep.
 
+[Restricting a Γ representation to an invariant subspace](spin-constrained-tensors.md)
+explains how to compute the group action on coordinates that satisfy a known constraint.
+
 ## Further reading
 
 For general background, see [Bradley and Cracknell](../references.md#Bradley2009-ze),

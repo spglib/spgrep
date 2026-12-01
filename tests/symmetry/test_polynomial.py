@@ -256,3 +256,41 @@ def test_complex_gamma_tensor_product(cyclic_context):
     assert (left @ left).intertwiner_basis(scalar).evaluate([1j], [1j]).shape == (0, 1)
     with pytest.raises(TypeError, match="both factor vectors"):
         maps.evaluate([1j])
+
+
+def test_subspace_preserves_complex_basis(cyclic_context):
+    vector = GammaRepresentation.polar_vector(cyclic_context).complexify()
+    # The two circular polarizations are independent invariant lines. Mix and
+    # rescale them to give a nonorthogonal basis of their common plane.
+    b = np.array([[1, 2], [1j, 1], [0, 0]])
+    restricted = vector.restrict_to_subspace(b)
+    assert restricted.parent is vector
+    assert restricted.representation.context is cyclic_context
+    for matrix, action in zip(vector.matrices, restricted.representation.matrices):
+        np.testing.assert_allclose(
+            action, np.linalg.solve(b[:2], matrix[:2, :2] @ b[:2]), atol=1e-12
+        )
+    assert restricted.representation.sym(2).invariant_basis().vectors.shape == (3, 1)
+    assert restricted.invariant_basis().vectors.shape == (2, 0)
+    b[:] = 0
+    assert np.linalg.matrix_rank(restricted.embedding) == 2
+    with pytest.raises(ValueError):
+        restricted.embedding.setflags(write=True)
+
+
+def test_subspace_validation(cyclic_context):
+    vector = GammaRepresentation.polar_vector(cyclic_context)
+    for b in (np.eye(2), np.ones((3, 0)), np.ones((3, 4)), np.array([1, 2, 3])):
+        with pytest.raises(ValueError, match="shape"):
+            vector.restrict_to_subspace(b)
+    with pytest.raises(ValueError, match="finite"):
+        vector.restrict_to_subspace([[0], [0], [np.nan]])
+    with pytest.raises(ValueError, match="full column rank"):
+        vector.restrict_to_subspace([[1, 2], [0, 0], [1, 2]])
+    with pytest.raises(ValueError, match="complexify"):
+        vector.restrict_to_subspace([[1], [1j], [0]])
+    for scale in (1, 1e-20):
+        with pytest.raises(ValueError, match="not invariant"):
+            vector.restrict_to_subspace(scale * np.array([[1], [0], [0]]))
+        restricted = vector.restrict_to_subspace(scale * np.array([[0], [0], [1]]))
+        np.testing.assert_allclose(restricted.representation.matrices, 1)

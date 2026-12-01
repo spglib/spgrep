@@ -284,6 +284,15 @@ class GammaRepresentation:
         matrices = np.array([basis._action(matrix) for matrix in self.matrices])
         return self._from_validated(self.context, matrices, basis)
 
+    def restrict_to_subspace(self, embedding: ArrayLike) -> GammaSubrepresentation:
+        """Restrict the action to the span of the supplied independent basis columns.
+
+        The columns use this representation's coordinates. For an externally
+        reduced continuous symmetry, supply its fixed space here. This method
+        checks closure under the finite Gamma action.
+        """
+        return GammaSubrepresentation(self, embedding)
+
     def __matmul__(self, other: GammaRepresentation) -> GammaRepresentation:
         """Return the tensor product on the same ordered Gamma domain and scalar field."""
         if not isinstance(other, GammaRepresentation):
@@ -325,6 +334,65 @@ class GammaRepresentation:
         if np.iscomplexobj(self.matrices) != np.iscomplexobj(target.matrices):
             raise ValueError("Use complexify() explicitly before mixing real and complex scalars.")
         return _intertwiner_basis(self, target, atol, rtol)
+
+
+@dataclass(frozen=True, eq=False, init=False)
+class GammaSubrepresentation:
+    """A validated invariant subspace of a Gamma representation in user coordinates.
+
+    The smallest singular value of the embedding must exceed the largest times
+    the context tolerance. Closure is checked on orthonormal columns, with that
+    same absolute tolerance. The reduced action uses the original columns.
+    """
+
+    parent: GammaRepresentation
+    """Representation defining the ambient coordinates and finite group action."""
+
+    embedding: Matrix
+    """Immutable matrix B whose columns embed the supplied basis in the parent space."""
+
+    representation: GammaRepresentation
+    """Reduced action satisfying B D_reduced(g) = D_parent(g) B for every operation."""
+
+    def __init__(self, parent: GammaRepresentation, embedding: ArrayLike) -> None:
+        if not isinstance(parent, GammaRepresentation):
+            raise TypeError("Restriction requires a Gamma representation.")
+        if np.iscomplexobj(embedding) and not np.iscomplexobj(parent.matrices):
+            raise ValueError("Use complexify() before supplying a complex embedding.")
+        b = np.asarray(embedding, dtype=parent.matrices.dtype)
+        if b.ndim != 2 or b.shape[0] != parent.dimension or not 0 < b.shape[1] <= b.shape[0]:
+            raise ValueError(
+                "Expected an embedding of shape (parent dimension, subspace dimension > 0)."
+            )
+        if not np.all(np.isfinite(b)):
+            raise ValueError("Embedding entries must be finite.")
+
+        # Test closure on an orthonormal basis so rescaling B cannot hide leakage.
+        q, s, vh = np.linalg.svd(b, full_matrices=False)
+        atol = parent.context.atol
+        if s[-1] <= atol * s[0]:
+            raise ValueError("Embedding must have full column rank at the context tolerance.")
+        images = parent.matrices @ q
+        action_in_q = q.conj().T @ images
+        if not np.allclose(q @ action_in_q, images, atol=atol, rtol=0):
+            raise ValueError("The supplied subspace is not invariant under the parent action.")
+
+        # B = s[0] * Q C. Return C^-1 D_Q C in the original columns of B.
+        change = (s / s[0])[:, None] * vh
+        reduced = np.linalg.solve(change, action_in_q @ change)
+        scaled_embedding = b / s[0]
+        if not np.allclose(
+            scaled_embedding @ reduced, parent.matrices @ scaled_embedding, atol=atol, rtol=0
+        ):
+            raise ValueError("Reduced action is unstable in the supplied basis.")
+        representation = GammaRepresentation(parent.context, reduced)
+        object.__setattr__(self, "parent", parent)
+        object.__setattr__(self, "embedding", _readonly(b))
+        object.__setattr__(self, "representation", representation)
+
+    def invariant_basis(self, *, atol: float = 1e-8, rtol: float = 1e-7) -> InvariantBasis:
+        """Return fixed vectors in the supplied basis. Lift them with embedding @ result.vectors."""
+        return self.representation.invariant_basis(atol=atol, rtol=rtol)
 
 
 @dataclass(frozen=True, eq=False, init=False)

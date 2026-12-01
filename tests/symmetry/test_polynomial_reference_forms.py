@@ -268,6 +268,25 @@ def test_inversion_forbids_quadratic_polar_vector():
     assert vector.sym(2).intertwiner_basis(vector).maps.shape == (0, 3, 6)
 
 
+def test_collinear_tetragonal_piezomagnetic_tensor():
+    """Spin-only rotations about n fix its line pointwise. Lattice rotations act on strain."""
+    group = primitive_context(349, np.diag([1, 1, 2]))  # P4
+    # The finite representatives are pure lattice operations with identity spin action.
+    spin = GammaRepresentation(group, np.tile(np.eye(3), (group.order, 1, 1)))
+    strain = GammaRepresentation.polar_vector(group).sym(2)
+    tensor = spin @ strain  # Cartesian normalized strain basis is self-dual.
+    axis = np.array([1, 2, 2]) / 3
+    embedding = np.kron(axis[:, None], np.eye(6))
+    restricted = tensor.restrict_to_subspace(embedding)
+    lifted = restricted.embedding @ restricted.invariant_basis().vectors
+
+    # The only responses are n (epsilon_xx + epsilon_yy) and n epsilon_zz.
+    expected = np.kron(axis[:, None], np.array([[1, 0, 0, 1, 0, 0], [0, 0, 0, 0, 0, 1]]).T)
+    assert lifted.shape == (18, 2)
+    assert np.linalg.matrix_rank(lifted) == 2
+    assert np.linalg.matrix_rank(np.column_stack((lifted, expected)), tol=1e-10) == 2
+
+
 def test_screw_axis_scalar_at_z():
     """The screw eigenvalue obeys lambda**4 = -1, so has order eight."""
     screw = primitive_context(350)  # P4_1 at Z, (4_1)^4 is one primitive c translation.
