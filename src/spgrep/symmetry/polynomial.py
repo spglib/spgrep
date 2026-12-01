@@ -11,6 +11,7 @@ from typing import Literal, TypeAlias
 import numpy as np
 from numpy.typing import ArrayLike
 
+from spgrep.rep.representation import get_direct_product
 from spgrep.symmetry.context import SpaceGroupContext, WaveVector, _readonly
 from spgrep.utils import NDArrayComplex, NDArrayFloat, NDArrayInt
 
@@ -57,7 +58,7 @@ class SymmetricPowerBasis:
     power. Evaluation never recursively substitutes rank-one tensors.
     """
 
-    base: CoordinateBasis | SymmetricPowerBasis
+    base: Basis
     """Immediate input basis whose components are independent polynomial variables."""
 
     degree: int
@@ -130,6 +131,34 @@ class SymmetricPowerBasis:
         return action * self.scales[None, :] / self.scales[:, None]
 
 
+@dataclass(frozen=True, eq=False)
+class TensorProductBasis:
+    """Ordered product of two coordinate spaces, with the right index varying fastest."""
+
+    left: Basis
+    """Basis of the left factor, indexing the outer blocks of coordinates."""
+
+    right: Basis
+    """Basis of the right factor, indexing coordinates within each block."""
+
+    @property
+    def dimension(self) -> int:
+        """Number of ordered pairs of factor coordinates."""
+        return self.left.dimension * self.right.dimension
+
+    def evaluate(self, left: ArrayLike, right: ArrayLike) -> Matrix:
+        """Form a pure tensor from vectors expressed in the two factor bases."""
+        x, y = np.asarray(left), np.asarray(right)
+        if x.shape != (self.left.dimension,) or y.shape != (self.right.dimension,):
+            raise ValueError("Supply one coordinate vector of the correct dimension per factor.")
+        if not np.all(np.isfinite(x)) or not np.all(np.isfinite(y)):
+            raise ValueError("Factor coordinates must be finite.")
+        return np.multiply.outer(x, y, dtype=np.result_type(x, y, np.float64)).ravel()
+
+
+Basis: TypeAlias = CoordinateBasis | SymmetricPowerBasis | TensorProductBasis
+
+
 @dataclass(frozen=True, eq=False, init=False)
 class GammaRepresentation:
     """A representation whose primitive lattice translations act as the identity.
@@ -150,7 +179,7 @@ class GammaRepresentation:
     representative ``i``. Primitive lattice translations act trivially.
     """
 
-    basis: CoordinateBasis | SymmetricPowerBasis
+    basis: Basis
     """Coordinate layout and normalization used by the action matrices."""
 
     def __init__(self, context: SpaceGroupContext, matrices: ArrayLike) -> None:
@@ -181,7 +210,7 @@ class GammaRepresentation:
         cls,
         context: SpaceGroupContext,
         matrices: Matrix,
-        basis: CoordinateBasis | SymmetricPowerBasis,
+        basis: Basis,
     ) -> GammaRepresentation:
         result = object.__new__(cls)
         object.__setattr__(result, "context", context)
@@ -254,6 +283,20 @@ class GammaRepresentation:
         basis = SymmetricPowerBasis(self.basis, degree)
         matrices = np.array([basis._action(matrix) for matrix in self.matrices])
         return self._from_validated(self.context, matrices, basis)
+
+    def __matmul__(self, other: GammaRepresentation) -> GammaRepresentation:
+        """Return the tensor product on the same ordered Gamma domain and scalar field."""
+        if not isinstance(other, GammaRepresentation):
+            return NotImplemented
+        if self.context is not other.context:
+            raise ValueError("Product factors must share the same space-group context.")
+        if np.iscomplexobj(self.matrices) != np.iscomplexobj(other.matrices):
+            raise ValueError("Use complexify() explicitly before mixing real and complex scalars.")
+        return self._from_validated(
+            self.context,
+            get_direct_product(self.matrices, other.matrices),
+            TensorProductBasis(self.basis, other.basis),
+        )
 
     def invariant_basis(self, *, atol: float = 1e-8, rtol: float = 1e-7) -> InvariantBasis:
         """Return fixed vectors as columns, with their maximum absolute residual.
@@ -550,8 +593,22 @@ class IntertwinerBasis:
             raise TypeError("Monomial conversion requires a symmetric-power source.")
         return self.maps * self.source.basis.scales
 
-    def evaluate(self, components: ArrayLike) -> Matrix:
-        """Evaluate each polynomial, returning shape ``(number_of_maps, target_dim)``."""
-        if not isinstance(self.source.basis, SymmetricPowerBasis):
-            raise TypeError("Polynomial evaluation requires a symmetric-power source.")
-        return self.maps @ self.source.basis.evaluate(components)
+    def evaluate(self, components: ArrayLike, right: ArrayLike | None = None) -> Matrix:
+        """Evaluate the maps, returning shape ``(number_of_maps, target_dim)``.
+
+        A symmetric power takes one vector in its base. A tensor product takes
+        two vectors in its factor bases. For ``strain @ M.sym(2)``, pass six
+        strain components and ``M.sym(2).basis.evaluate(m)`` for magnetization.
+        """
+        basis = self.source.basis
+        if isinstance(basis, TensorProductBasis):
+            if right is None:
+                raise TypeError("Tensor-product evaluation requires both factor vectors.")
+            return self.maps @ basis.evaluate(components, right)
+        if not isinstance(basis, SymmetricPowerBasis):
+            raise TypeError(
+                "Polynomial evaluation requires a symmetric-power or tensor-product source."
+            )
+        if right is not None:
+            raise TypeError("Symmetric-power evaluation takes one vector in its base.")
+        return self.maps @ basis.evaluate(components)
