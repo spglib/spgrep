@@ -268,6 +268,62 @@ def test_inversion_forbids_quadratic_polar_vector():
     assert vector.sym(2).intertwiner_basis(vector).maps.shape == (0, 3, 6)
 
 
+def test_cubic_x5_landau_polynomials():
+    """Kim, Hatch and Stokes, Tables I (L7) and II, doi:10.1103/PhysRevB.33.1774."""
+    group = primitive_context(517)  # Pm-3m
+    # X5- is the transverse polar displacement at X. For each arm k=e_i/2,
+    # take eta_i and xi_i along the sum and difference of the other two axes
+    # in cyclic order. The first index labels the arm, the second the displacement.
+    transverse = np.zeros((3, 3, 6))
+    for i in range(3):
+        pair = slice(2 * i, 2 * i + 2)
+        transverse[i, (i + 1) % 3, pair] = [1, 1]
+        transverse[i, (i + 2) % 3, pair] = [1, -1]
+    basis = transverse.reshape(9, 6) / np.sqrt(2)
+    # |R| permutes the three X arms; R rotates each polar displacement.
+    rotations = GammaRepresentation(
+        group, [basis.T @ np.kron(abs(r), r) @ basis for r in group.rotations]
+    )
+    scalar = GammaRepresentation.trivial(group)
+
+    for degree in (2, 4):
+        symmetric = rotations.sym(degree)
+        coefficients = symmetric.intertwiner_basis(scalar).monomial_coefficients()[:, 0]
+        powers = np.array(symmetric.basis.exponents)
+        # A primitive translation along i flips both amplitudes on arm i.
+        # Averaging over translations drops monomials of odd degree on any arm.
+        # Rotations permute arms, so this projection preserves rotation invariance.
+        allowed = np.all(powers.reshape(-1, 3, 2).sum(axis=2) % 2 == 0, axis=1)
+        points = powers[allowed] / degree
+        monomials = np.prod(points[:, None, :] ** powers[None, allowed, :], axis=2)
+        assert np.linalg.matrix_rank(monomials) == len(points)
+        actual = monomials @ coefficients[:, allowed].T
+
+        eta, xi = points[:, ::2], points[:, 1::2]
+        radius = eta**2 + xi**2
+        pair_product = eta * xi
+        i2 = radius.sum(axis=1)
+        if degree == 2:
+            expected = i2[:, None]
+        else:
+            # I2 squared and the four quartic generators I1, I2, I3, I6.
+            expected = np.column_stack(
+                (
+                    i2**2,
+                    (eta**4 + xi**4).sum(axis=1),
+                    (pair_product**2).sum(axis=1),
+                    (pair_product * np.roll(pair_product, -1, axis=1)).sum(axis=1),
+                    (
+                        pair_product * (np.roll(radius, -1, axis=1) - np.roll(radius, 1, axis=1))
+                    ).sum(axis=1),
+                )
+            )
+        count = expected.shape[1]
+        assert np.linalg.matrix_rank(actual, tol=1e-10) == count
+        assert np.linalg.matrix_rank(expected, tol=1e-10) == count
+        assert np.linalg.matrix_rank(np.column_stack((actual, expected)), tol=1e-10) == count
+
+
 def test_collinear_tetragonal_piezomagnetic_tensor():
     """Spin-only rotations about n fix its line pointwise. Lattice rotations act on strain."""
     group = primitive_context(349, np.diag([1, 1, 2]))  # P4
