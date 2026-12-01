@@ -641,6 +641,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#display-the-polynomials-as-latex" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Display the polynomials as LaTeX
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#interpret-tensor-and-polynomial-coordinates" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
@@ -1736,6 +1747,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#display-the-polynomials-as-latex" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Display the polynomials as LaTeX
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#interpret-tensor-and-polynomial-coordinates" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
@@ -1829,6 +1851,23 @@ polynomial <span class="arithmatex">\(f(x)=A\,q_d(x)\)</span> satisfies <span cl
 Use <code>complexify()</code> explicitly when extending a real representation to complex
 scalars. Complex polynomial evaluation is holomorphic in the supplied coordinates;
 conjugate variables are not introduced automatically.</p>
+<h2 id="display-the-polynomials-as-latex">Display the polynomials as LaTeX<a class="headerlink" href="#display-the-polynomials-as-latex" title="Permanent link">&para;</a></h2>
+<p>Install <code>spgrep[latex]</code> to print each computed map as a scalar expression or a
+column vector. In a notebook, render the reciprocal-vector example above with</p>
+<div class="language-python highlight"><pre><span></span><code><span id="__span-2-1"><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">IPython.display</span><span class="w"> </span><span class="kn">import</span> <span class="n">Math</span><span class="p">,</span> <span class="n">display</span>
+</span><span id="__span-2-2"><a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>
+</span><span id="__span-2-3"><a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a><span class="k">for</span> <span class="n">formula</span> <span class="ow">in</span> <span class="n">polynomials</span><span class="o">.</span><span class="n">to_latex</span><span class="p">([</span><span class="s2">"q_1"</span><span class="p">,</span> <span class="s2">"q_2"</span><span class="p">,</span> <span class="s2">"q_3"</span><span class="p">]):</span>
+</span><span id="__span-2-4"><a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a>    <span class="n">display</span><span class="p">(</span><span class="n">Math</span><span class="p">(</span><span class="n">formula</span><span class="p">))</span>
+</span></code></pre></div>
+<p>For example, one possible normalized basis is</p>
+<div class="arithmatex">\[
+-\frac{\sqrt{10}}{5}(q_1^2+q_1q_2+q_2^2),\qquad q_3^2.
+\]</div>
+<p>The formatter keeps the solver's choice of basis. It looks for simple algebraic
+numbers near each numerical coefficient, including its real and imaginary parts.
+The default absolute tolerance is <span class="arithmatex">\(10^{-12}\)</span>. Such matches are numerical
+identifications. Unmatched coefficients appear as decimals. To inspect the
+floating-point values, use <code>polynomials.to_latex(algebraic=False, atol=0)</code>.</p>
 <h2 id="interpret-tensor-and-polynomial-coordinates">Interpret tensor and polynomial coordinates<a class="headerlink" href="#interpret-tensor-and-polynomial-coordinates" title="Permanent link">&para;</a></h2>
 <p>The symmetric-power basis uses
 <span class="arithmatex">\(q_d(x)_\alpha=\sqrt{d!/\prod_i\alpha_i!}\,x^\alpha\)</span>. This is the normalized
