@@ -7,6 +7,7 @@ from typing import Literal
 import numpy as np
 
 from spgrep._constants import ATOL, MAX_NUM_RANDOM_GENERATIONS, RTOL
+from spgrep.symmetry.context import CrystalFrame
 from spgrep.symmetry.enumerate import enumerate_unitary_irreps
 from spgrep.symmetry.group import get_cayley_table, get_factor_system_from_little_group
 from spgrep.utils import NDArrayComplex, NDArrayFloat, NDArrayInt
@@ -132,8 +133,9 @@ def get_spinor_factor_system(
 
     # Assign a SU(2) rotation for each O(3) operation
     unitary_rotations = np.zeros((order, 2, 2), dtype=np.complex128)
-    for i, rotation in enumerate(rotations):
-        unitary_rotations[i] = get_spinor_unitary_rotation(lattice, rotation)
+    cart_rotations = CrystalFrame.from_lattice(lattice).rotation_to_cartesian(rotations)
+    for i, cart_rotation in enumerate(cart_rotations):
+        unitary_rotations[i] = _spinor_rotation_from_cartesian(cart_rotation)
 
     # Factor system from spin
     table = get_cayley_table(rotations)
@@ -150,15 +152,14 @@ def get_spinor_factor_system(
 
 def get_spinor_unitary_rotation(lattice: NDArrayFloat, rotation: NDArrayInt) -> NDArrayComplex:
     """Return unitary matrix for given orthogonal matrix."""
-    # Ignore inversion parts
-    if np.linalg.det(rotation) > 0:
-        sign = 1
-    else:
-        sign = -1
-    proper_rotation = rotation * sign
+    cart_rotation = CrystalFrame.from_lattice(lattice).rotation_to_cartesian(rotation)
+    return _spinor_rotation_from_cartesian(cart_rotation)
 
-    cart_rotation = lattice.T @ proper_rotation @ np.linalg.inv(lattice.T)
-    theta, cart_axis = get_rotation_angle_and_axis(cart_rotation)
+
+def _spinor_rotation_from_cartesian(cart_rotation: NDArrayFloat) -> NDArrayComplex:
+    """Lift the proper part of a Cartesian orthogonal matrix to SU(2)."""
+    proper_rotation = -cart_rotation if np.linalg.det(cart_rotation) < 0 else cart_rotation
+    theta, cart_axis = get_rotation_angle_and_axis(proper_rotation)
     cos_half = np.cos(0.5 * theta)
     sin_half = np.sin(0.5 * theta)
     unitary_rotation = np.array(

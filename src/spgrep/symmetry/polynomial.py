@@ -231,8 +231,7 @@ class GammaRepresentation:
             matrices = context.rotations.astype(float)
             kind: Coordinates = "direct_fractional"
         elif coordinates == "cartesian":
-            c = context.frame.lattice.T
-            matrices = c @ context.rotations @ np.linalg.inv(c)
+            matrices = context.frame.rotation_to_cartesian(context.rotations)
             kind = "cartesian"
         else:
             raise ValueError("coordinates must be 'fractional' or 'cartesian'.")
@@ -254,7 +253,7 @@ class GammaRepresentation:
             return cls.polar_vector(context, coordinates="cartesian")
         if coordinates != "fractional":
             raise ValueError("coordinates must be 'fractional' or 'cartesian'.")
-        matrices = np.linalg.inv(context.rotations).transpose(0, 2, 1)
+        matrices = context.reciprocal_rotations.astype(float)
         return cls._from_validated(context, matrices, CoordinateBasis(3, "reciprocal_fractional"))
 
     @classmethod

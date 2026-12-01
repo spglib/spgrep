@@ -11,9 +11,10 @@ from spgrep.rep.group import get_inverse_index
 from spgrep.rep.irreps import is_equivalent_irrep
 from spgrep.rep.representation import get_character, get_intertwiner
 from spgrep.spinor import (
+    _spinor_rotation_from_cartesian,
     enumerate_spinor_small_representations,
-    get_spinor_unitary_rotation,
 )
+from spgrep.symmetry.context import CrystalFrame
 from spgrep.symmetry.enumerate import enumerate_small_representations, enumerate_unitary_irreps
 from spgrep.symmetry.group import (
     decompose_by_maximal_space_subgroup,
@@ -164,8 +165,9 @@ def get_corep_spinor_factor_system(
     order = len(rotations)
     unitary_rotations = np.zeros((order, 2, 2), dtype=np.complex128)
     anti_linear = np.zeros((order,), dtype=np.bool_)
-    for i, (rotation, time_reversal) in enumerate(zip(rotations, time_reversals)):
-        unitary_rotation = get_spinor_unitary_rotation(lattice, rotation)
+    cart_rotations = CrystalFrame.from_lattice(lattice).rotation_to_cartesian(rotations)
+    for i, (cart_rotation, time_reversal) in enumerate(zip(cart_rotations, time_reversals)):
+        unitary_rotation = _spinor_rotation_from_cartesian(cart_rotation)
         if time_reversal == 1:
             # Anti-linear operator
             unitary_rotations[i] = unitary_rotation @ time_reversal_matrix

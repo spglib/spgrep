@@ -38,9 +38,17 @@ def test_oblique_coordinates(hexagonal_context):
         frame.reciprocal_to_cartesian(k, angular=True),
         2 * np.pi * frame.reciprocal_to_cartesian(k),
     )
-    for rotation in hexagonal_context.rotations:
-        reciprocal_rotation = np.linalg.inv(rotation).T
-        cartesian_rotation = frame.lattice.T @ rotation @ np.linalg.inv(frame.lattice.T)
+    for rotation, reciprocal_rotation, cartesian_rotation in zip(
+        hexagonal_context.rotations,
+        hexagonal_context.reciprocal_rotations,
+        frame.rotation_to_cartesian(hexagonal_context.rotations),
+        strict=True,
+    ):
+        np.testing.assert_array_equal(rotation.T @ reciprocal_rotation, np.eye(3))
+        np.testing.assert_allclose(
+            frame.direct_to_cartesian(rotation @ x),
+            cartesian_rotation @ frame.direct_to_cartesian(x),
+        )
         np.testing.assert_allclose(
             frame.reciprocal_to_cartesian(reciprocal_rotation @ k),
             cartesian_rotation @ frame.reciprocal_to_cartesian(k),
