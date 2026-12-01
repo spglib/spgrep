@@ -5,9 +5,11 @@ import pytest
 
 from spgrep.core import (
     get_crystallographic_pointgroup_irreps_from_symmetry,
+    get_magnetic_spacegroup_coreps_from_primitive_symmetry,
     get_spacegroup_irreps,
     get_spacegroup_irreps_from_primitive_symmetry,
     get_spacegroup_spinor_irreps,
+    get_spacegroup_spinor_irreps_from_primitive_symmetry,
 )
 from spgrep.rep.irreps import is_unique_irreps
 from spgrep.rep.representation import is_representation, is_unitary
@@ -22,25 +24,21 @@ from spgrep.utils import get_symmetry_from_hall_number
 
 @pytest.mark.parametrize("method", [("Neto"), ("random")])
 def test_get_crystallographic_pointgroup_irreps(method):
-    for pg_symbol, groups in pg_dataset.items():
-        for rotations in groups:
-            if pg_symbol != "4":
-                continue
-            print(pg_symbol)
-            irreps = get_crystallographic_pointgroup_irreps_from_symmetry(
-                np.array(rotations), method=method
-            )
+    for rotations in pg_dataset["4"]:
+        irreps = get_crystallographic_pointgroup_irreps_from_symmetry(
+            np.array(rotations), method=method
+        )
 
-            # Check exhaustiveness
-            order = len(rotations)
-            assert np.sum([irrep.shape[1] ** 2 for irrep in irreps]) == order
+        # Check exhaustiveness
+        order = len(rotations)
+        assert np.sum([irrep.shape[1] ** 2 for irrep in irreps]) == order
 
-            # Check representation's property
-            table = get_cayley_table(np.array(rotations))
-            for irrep in irreps:
-                assert is_representation(irrep, table)
+        # Check representation's property
+        table = get_cayley_table(np.array(rotations))
+        for irrep in irreps:
+            assert is_representation(irrep, table)
 
-            assert is_unique_irreps(irreps)
+        assert is_unique_irreps(irreps)
 
 
 @pytest.mark.parametrize("method", [("Neto"), ("random")])
@@ -338,6 +336,32 @@ def test_irreps_with_translations_shifted_by_lattice_vectors(method):
             shifted_translations[mapping_little_group],
             kpoint,
             irrep,
+        )
+
+
+@pytest.mark.parametrize(
+    "solver,kwargs,message",
+    [
+        (get_spacegroup_irreps_from_primitive_symmetry, {}, "Specify symmetry operations"),
+        (
+            get_spacegroup_spinor_irreps_from_primitive_symmetry,
+            {"lattice": np.eye(3)},
+            "Specify symmetry operations",
+        ),
+        (
+            get_magnetic_spacegroup_coreps_from_primitive_symmetry,
+            {"time_reversals": np.zeros(2, dtype=int)},
+            "Specify magnetic symmetry operations",
+        ),
+    ],
+)
+def test_primitive_solvers_reject_centering_translation(solver, kwargs, message):
+    with pytest.raises(ValueError, match=message + " in primitive cell!"):
+        solver(
+            rotations=np.array([np.eye(3, dtype=int)] * 2),
+            translations=np.array([[0, 0, 0], [0.5, 0.5, 0.5]]),
+            kpoint=np.zeros(3),
+            **kwargs,
         )
 
 

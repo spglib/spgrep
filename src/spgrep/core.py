@@ -202,12 +202,8 @@ def get_spacegroup_irreps_from_primitive_symmetry(
     """
     kpoint = np.asarray(kpoint, dtype=float)
 
-    # Sanity check to use primitive cell
-    for rotation, translation in zip(rotations, translations):
-        if np.allclose(rotation, np.eye(3), rtol=rtol, atol=atol) and not np.allclose(
-            translation, 0, atol=atol
-        ):
-            raise ValueError("Specify symmetry operations in primitive cell!")
+    if _has_centering_translation(rotations, translations, None, rtol, atol):
+        raise ValueError("Specify symmetry operations in primitive cell!")
 
     if real:
         (
@@ -359,14 +355,8 @@ def get_magnetic_spacegroup_coreps_from_primitive_symmetry(
     """
     kpoint = np.asarray(kpoint, dtype=float)
 
-    # Sanity check to use primitive cell
-    for rotation, translation, time_reversal in zip(rotations, translations, time_reversals):
-        if (
-            np.allclose(rotation, np.eye(3), rtol=rtol, atol=atol)
-            and not np.allclose(translation, 0, atol=atol)
-            and (time_reversal == 0)
-        ):
-            raise ValueError("Specify magnetic symmetry operations in primitive cell!")
+    if _has_centering_translation(rotations, translations, time_reversals, rtol, atol):
+        raise ValueError("Specify magnetic symmetry operations in primitive cell!")
 
     little_rotations, little_translations, mapping_little_group = get_little_group(
         rotations, translations, kpoint, atol=atol, time_reversals=time_reversals
@@ -665,19 +655,8 @@ def get_spacegroup_spinor_irreps_from_primitive_symmetry(
     else:
         kpoint = np.asarray(kpoint, dtype=float)
 
-    # Sanity check to use primitive cell
-    # An anti-translation (E, t)1' of a type-IV magnetic space group is not a centring translation
-    if time_reversals is None:
-        is_unitary_operation = np.ones(len(rotations), dtype=bool)
-    else:
-        is_unitary_operation = np.asarray(time_reversals) == 0
-    for rotation, translation in zip(
-        rotations[is_unitary_operation], translations[is_unitary_operation]
-    ):
-        if np.allclose(rotation, np.eye(3), rtol=rtol, atol=atol) and not np.allclose(
-            translation, 0, atol=atol
-        ):
-            raise ValueError("Specify symmetry operations in primitive cell!")
+    if _has_centering_translation(rotations, translations, time_reversals, rtol, atol):
+        raise ValueError("Specify symmetry operations in primitive cell!")
 
     little_rotations, little_translations, mapping_little_group = get_little_group(
         rotations, translations, kpoint, atol=atol, time_reversals=time_reversals
@@ -829,6 +808,23 @@ def get_crystallographic_pointgroup_spinor_irreps_from_symmetry(
 ################################################################################
 # Auxiliary functions
 ################################################################################
+def _has_centering_translation(
+    rotations: NDArrayInt,
+    translations: NDArrayFloat,
+    time_reversals: NDArrayInt | None,
+    rtol: float,
+    atol: float,
+) -> bool:
+    """Check for a nonzero pure translation among the unitary operations."""
+    identity = np.eye(3)
+    return any(
+        np.allclose(rotation, identity, rtol=rtol, atol=atol)
+        and not np.allclose(translation, 0, atol=atol)
+        for i, (rotation, translation) in enumerate(zip(rotations, translations))
+        if time_reversals is None or time_reversals[i] == 0
+    )
+
+
 def _adjust_phase_for_centering_translations(
     prim_translations,
     prim_kpoint,

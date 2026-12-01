@@ -383,19 +383,15 @@ def _enumerate_small_corepresentations_with_factor_system(
     phases = np.array(
         [np.exp(-2j * np.pi * np.dot(kpoint, translation)) for translation in little_translations]
     )
+    coset_factors = np.conj(factor_system[a0_idx, xsg_indices])[:, None, None]
     order = len(little_rotations)
     for indicator, irrep, conj_irrep in conj_pairs:
         dim = irrep.shape[1]
         if indicator == 1:
-            # Unitary matrix s.t. irrep @ U == U @ conj_irrep
-            U = get_intertwiner(irrep, conj_irrep, atol, max_num_random_generations)
+            # The intertwiner is the matrix of the antiunitary representative a0.
+            corep_a0 = get_intertwiner(irrep, conj_irrep, atol, max_num_random_generations)
             corep = np.zeros((order, dim, dim), dtype=np.complex128)
             corep[xsg_indices] = irrep
-            corep[a0u] = (
-                np.conj(factor_system[a0_idx, xsg_indices])[:, None, None]
-                * U[None, :, :]
-                @ np.conj(irrep)
-            )
         elif indicator == -1:
             U = get_intertwiner(irrep, conj_irrep, atol, max_num_random_generations)
             corep = np.zeros((order, 2 * dim, 2 * dim), dtype=np.complex128)
@@ -413,12 +409,6 @@ def _enumerate_small_corepresentations_with_factor_system(
             corep_a0 = np.zeros((2 * dim, 2 * dim), dtype=np.complex128)
             corep_a0[:dim, dim:] = -U
             corep_a0[dim:, :dim] = U
-
-            corep[a0u] = (
-                np.conj(factor_system[a0_idx, xsg_indices])[:, None, None]
-                * corep_a0[None, :, :]
-                @ np.conj(corep[xsg_indices])
-            )
         elif indicator == 0:
             corep = np.zeros((order, 2 * dim, 2 * dim), dtype=np.complex128)
 
@@ -434,14 +424,11 @@ def _enumerate_small_corepresentations_with_factor_system(
                 factor_system[a0_idx, a0_idx] * irrep[xsg_indices_mapping[table[a0_idx, a0_idx]]]
             )
             corep_a0[dim:, :dim] = np.eye(dim, dtype=np.complex128)
-
-            corep[a0u] = (
-                np.conj(factor_system[a0_idx, xsg_indices])[:, None, None]
-                * corep_a0[None, :, :]
-                @ np.conj(corep[xsg_indices])
-            )
         else:
             raise ValueError("Unreachable!")
+
+        # Extend from the unitary subgroup to its antiunitary coset a0 u.
+        corep[a0u] = (coset_factors * corep_a0) @ np.conj(corep[xsg_indices])
 
         # Small co-representation
         small_corep = corep * phases[:, None, None]
