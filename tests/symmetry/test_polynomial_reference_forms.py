@@ -98,6 +98,16 @@ def test_hexagonal_elastic_dimensions(hexagonal_lattice):
         assert len(strain.sym(degree).intertwiner_basis(scalar).maps) == expected, degree
 
 
+def test_hexagonal_scalar_dimensions(hexagonal_lattice):
+    """The generators x²+y², z² and Re((x+iy)⁶) have degrees 2, 2 and 6 in Cartesian axes."""
+    group = primitive_context(485, hexagonal_lattice)  # P6/mmm
+    vector = GammaRepresentation.polar_vector(group)
+    scalar = GammaRepresentation.trivial(group)
+    # At degree 2m the dimension is OEIS A001840(m+1). Inversion excludes odd degrees.
+    for degree, expected in enumerate([1, 0, 2, 0, 3, 0, 5, 0, 7, 0, 9, 0, 12]):
+        assert len(vector.sym(degree).intertwiner_basis(scalar).maps) == expected, degree
+
+
 @pytest.mark.parametrize(
     ("hall", "dimensions"),
     [
