@@ -22,25 +22,21 @@ from spgrep.utils import get_symmetry_from_hall_number
 
 @pytest.mark.parametrize("method", [("Neto"), ("random")])
 def test_get_crystallographic_pointgroup_irreps(method):
-    for pg_symbol, groups in pg_dataset.items():
-        for rotations in groups:
-            if pg_symbol != "4":
-                continue
-            print(pg_symbol)
-            irreps = get_crystallographic_pointgroup_irreps_from_symmetry(
-                np.array(rotations), method=method
-            )
+    for rotations in pg_dataset["4"]:
+        irreps = get_crystallographic_pointgroup_irreps_from_symmetry(
+            np.array(rotations), method=method
+        )
 
-            # Check exhaustiveness
-            order = len(rotations)
-            assert np.sum([irrep.shape[1] ** 2 for irrep in irreps]) == order
+        # Check exhaustiveness
+        order = len(rotations)
+        assert np.sum([irrep.shape[1] ** 2 for irrep in irreps]) == order
 
-            # Check representation's property
-            table = get_cayley_table(np.array(rotations))
-            for irrep in irreps:
-                assert is_representation(irrep, table)
+        # Check representation's property
+        table = get_cayley_table(np.array(rotations))
+        for irrep in irreps:
+            assert is_representation(irrep, table)
 
-            assert is_unique_irreps(irreps)
+        assert is_unique_irreps(irreps)
 
 
 @pytest.mark.parametrize("method", [("Neto"), ("random")])
