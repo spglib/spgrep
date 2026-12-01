@@ -49,6 +49,31 @@ polynomial coefficient maps have separate result types; these differ in
 nonorthogonal crystallographic coordinates. See the
 [polynomial guide](../howto/polynomial-equivariants.md) for a complete example.
 
+## Polynomial spaces on a little group
+
+For polynomials on one arm of a wave-vector star, import the matrices and
+operation mapping returned by `get_spacegroup_irreps_from_primitive_symmetry`
+with `real=False`. For example, given a primitive context `group` and a
+`WaveVector` named `k` in that context:
+
+```python
+from spgrep import get_spacegroup_irreps_from_primitive_symmetry
+from spgrep.symmetry.polynomial import LittleGroupRepresentation
+
+irreps, mapping = get_spacegroup_irreps_from_primitive_symmetry(
+    group.rotations, group.translations, k.fractional
+)
+for matrices in irreps:
+    amplitude = LittleGroupRepresentation(k, matrices, mapping_little_group=mapping)
+    scalar = amplitude.sym(0)
+    quartics = amplitude.sym(4).intertwiner_basis(scalar)
+```
+
+Each result is equivariant under lattice translations and the operations of
+the input little group. If a glide squares to a lattice translation with
+phase `-1`, a one-dimensional glide eigenvalue is `±i`. Its square is odd
+under the glide, while its fourth power transforms as a scalar.
+
 ::: spgrep.symmetry.polynomial
 
 ## Transformation of symmetry operations
