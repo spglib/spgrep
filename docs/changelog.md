@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- Add `CrystalFrame`, `SpaceGroupContext`, and `WaveVector` in `spgrep.symmetry.context` for validated primitive space-group operations, direct and reciprocal coordinates, translation carries, and Bloch labels.
+
 ## v0.9.0 (1 Dec. 2026)
 
 ### Changed
