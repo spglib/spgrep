@@ -1,8 +1,9 @@
-"""Reference polynomial spaces in cubic crystals and on a fourfold screw axis."""
+"""Reference polynomial spaces in cubic and hexagonal crystals and on a fourfold screw axis."""
 
 from itertools import combinations_with_replacement
 
 import numpy as np
+import pytest
 
 from spgrep import get_spacegroup_irreps_from_primitive_symmetry
 from spgrep.symmetry.context import CrystalFrame, SpaceGroupContext, WaveVector
@@ -10,10 +11,12 @@ from spgrep.symmetry.polynomial import GammaRepresentation, LittleGroupRepresent
 from spgrep.utils import get_symmetry_from_hall_number
 
 
-def primitive_context(hall):
+def primitive_context(hall, lattice=None):
     rotations, translations = get_symmetry_from_hall_number(hall)
     return SpaceGroupContext.from_primitive_symmetry(
-        CrystalFrame.from_lattice(np.eye(3)), rotations, translations
+        CrystalFrame.from_lattice(np.eye(3) if lattice is None else lattice),
+        rotations,
+        translations,
     )
 
 
@@ -57,6 +60,87 @@ def test_cubic_elastic_energy():
     strain = GammaRepresentation.polar_vector(group).sym(2)
     scalar = GammaRepresentation.trivial(group)
     assert_polynomial_span(strain.sym(2).intertwiner_basis(scalar), 6, 2, cubic_elastic_terms)
+
+
+def test_cubic_elastic_dimensions():
+    """OEIS A003082 counts degree-d scalar invariants of cubic strain, starting at d=0."""
+    group = primitive_context(517)  # Pm-3m
+    strain = GammaRepresentation.polar_vector(group).sym(2)
+    scalar = GammaRepresentation.trivial(group)
+    for degree, expected in enumerate([1, 1, 3, 6, 11, 18]):
+        assert len(strain.sym(degree).intertwiner_basis(scalar).maps) == expected, degree
+
+
+@pytest.mark.parametrize(
+    ("hall", "dimensions"),
+    [
+        # Inversion kills even degrees. Degree 2m+1 gives OEIS A002620(m+2).
+        pytest.param(517, [0, 1, 0, 2, 0, 4, 0, 6, 0, 9], id="Pm-3m"),
+        # Degree d >= 1 gives OEIS A008642(d-1).
+        pytest.param(511, [0, 1, 1, 2, 2, 4, 4, 6, 6, 9], id="P-43m"),
+    ],
+)
+def test_polar_vector_equivariant_dimensions(hall, dimensions):
+    vector = GammaRepresentation.polar_vector(primitive_context(hall))
+    for degree, expected in enumerate(dimensions):
+        assert len(vector.sym(degree).intertwiner_basis(vector).maps) == expected, degree
+
+
+def test_hexagonal_elastic_dimensions(hexagonal_lattice):
+    """Coefficients of the Molien series for D6h acting on symmetric strain."""
+    # Inversion fixes strain. Among the 12 proper rotations, the identity,
+    # seven half-turns, two third-turns and two sixth-turns contribute
+    # 1 / det(I - t Sym²(R)) with those multiplicities to the group average.
+    group = primitive_context(485, hexagonal_lattice)  # P6/mmm
+    strain = GammaRepresentation.polar_vector(group).sym(2)
+    scalar = GammaRepresentation.trivial(group)
+    for degree, expected in enumerate([1, 2, 5, 10, 19, 33]):
+        assert len(strain.sym(degree).intertwiner_basis(scalar).maps) == expected, degree
+
+
+def test_hexagonal_scalar_dimensions(hexagonal_lattice):
+    """The generators x²+y², z² and Re((x+iy)⁶) have degrees 2, 2 and 6 in Cartesian axes."""
+    group = primitive_context(485, hexagonal_lattice)  # P6/mmm
+    vector = GammaRepresentation.polar_vector(group)
+    scalar = GammaRepresentation.trivial(group)
+    # At degree 2m the dimension is OEIS A001840(m+1). Inversion excludes odd degrees.
+    for degree, expected in enumerate([1, 0, 2, 0, 3, 0, 5, 0, 7, 0, 9, 0, 12]):
+        assert len(vector.sym(degree).intertwiner_basis(scalar).maps) == expected, degree
+
+
+@pytest.mark.parametrize(
+    ("hall", "dimensions"),
+    [
+        # P6/mmm: (2t + t^5) / ((1-t^2)^2 (1-t^6)).
+        pytest.param(485, [0, 2, 0, 4, 0, 7, 0, 12, 0, 17], id="P6/mmm"),
+        # P6mm: (1 + t + t^5) / ((1-t) (1-t^2) (1-t^6)).
+        pytest.param(477, [1, 2, 3, 4, 5, 7, 9, 12, 14, 17], id="P6mm"),
+    ],
+)
+def test_hexagonal_polar_vector_dimensions(hexagonal_lattice, hall, dimensions):
+    vector = GammaRepresentation.polar_vector(primitive_context(hall, hexagonal_lattice))
+    for degree, expected in enumerate(dimensions):
+        assert len(vector.sym(degree).intertwiner_basis(vector).maps) == expected, degree
+
+
+@pytest.mark.parametrize(
+    ("representation", "cross_term"),
+    [
+        pytest.param(GammaRepresentation.polar_vector, -1, id="direct"),
+        pytest.param(GammaRepresentation.reciprocal_vector, 1, id="reciprocal"),
+    ],
+)
+def test_hexagonal_quadratic_forms(hexagonal_lattice, representation, cross_term):
+    """The basal-plane metric and the squared axial component span the quadratic invariants."""
+    group = primitive_context(485, hexagonal_lattice)
+    vector = representation(group, coordinates="fractional")
+    scalar = GammaRepresentation.trivial(group)
+
+    def reference(point):
+        x, y, z = point
+        return np.array([[x**2 + cross_term * x * y + y**2], [z**2]])
+
+    assert_polynomial_span(vector.sym(2).intertwiner_basis(scalar), 3, 2, reference)
 
 
 def test_cubic_polar_vector():
