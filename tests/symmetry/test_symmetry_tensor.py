@@ -97,6 +97,7 @@ def get_representation_on_symmetric_matrix(rotations: np.ndarray) -> np.ndarray:
         (485, 1, 2),
         (485, 2, 5),
         (485, 3, 10),
+        (485, 4, 19),
     ],
 )
 def test_symmetric_tensor(hall_number, rank, num_expect):
@@ -107,14 +108,3 @@ def test_symmetric_tensor(hall_number, rank, num_expect):
     sym_tensors = apply_intrinsic_symmetry(tensors)
 
     assert len(sym_tensors) == num_expect
-
-
-@pytest.mark.skip()
-def test_symmetric_tensor_hexagonal_rank4():
-    rotations, _ = get_symmetry_from_hall_number(485)
-
-    rep = get_representation_on_symmetric_matrix(rotations)
-    tensors = get_symmetry_adapted_tensors(rep, rotations, rank=4, real=True)
-    sym_tensors = apply_intrinsic_symmetry(tensors)
-
-    assert len(sym_tensors) == 18
