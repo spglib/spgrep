@@ -1,6 +1,7 @@
 """Reference polynomial spaces in cubic and hexagonal crystals and on a fourfold screw axis."""
 
 from itertools import combinations_with_replacement
+from math import factorial, prod
 
 import numpy as np
 import pytest
@@ -143,6 +144,70 @@ def test_hexagonal_scalar_dimensions(hexagonal_lattice):
     # At degree 2m the dimension is OEIS A001840(m+1). Inversion excludes odd degrees.
     for degree, expected in enumerate([1, 0, 2, 0, 3, 0, 5, 0, 7, 0, 9, 0, 12]):
         assert len(vector.sym(degree).intertwiner_basis(scalar).maps) == expected, degree
+
+
+@pytest.mark.parametrize(
+    ("hall", "extra_constants"),
+    [pytest.param(462, ("116", "145"), id="P6"), pytest.param(485, (), id="P6/mmm")],
+)
+def test_hexagonal_third_order_elastic_constants(hexagonal_lattice, hall, extra_constants):
+    """Telyatnik, Appendix A.9 and A.10 (doi:10.1107/S2053273324007666)."""
+    group = primitive_context(hall, hexagonal_lattice)
+    strain = GammaRepresentation.polar_vector(group).sym(2)
+    cubic = strain.sym(3)
+    energy = cubic.intertwiner_basis(GammaRepresentation.trivial(group))
+
+    # Voigt strain is (xx, yy, zz, 2yz, 2xz, 2xy). Differentiate each cubic
+    # energy with respect to these variables to recover its elastic constants.
+    voigt_labels = "165243"  # Sym²(V) order: xx, xy, xz, yy, yz, zz
+    constants = {}
+    for powers, coefficient in zip(cubic.basis.exponents, energy.monomial_coefficients()[:, 0].T):
+        indices = "".join(label * power for label, power in zip(voigt_labels, powers))
+        shears = sum(indices.count(label) for label in "456")
+        constants["".join(sorted(indices))] = (
+            coefficient * prod(factorial(p) for p in powers) / np.sqrt(2) ** shears
+        )
+
+    independent = ("111", "112", "113", "122", "123", "133", "144", "155", "333", "344")
+    independent += extra_constants
+    assert len(energy.maps) == len(independent)
+    assert np.linalg.matrix_rank([constants[key] for key in independent], tol=1e-10) == len(
+        independent
+    )
+    np.testing.assert_allclose(
+        constants["456"], (constants["155"] - constants["144"]) / 2, atol=1e-10
+    )
+    if extra_constants:
+        np.testing.assert_allclose(constants["666"], -constants["116"], atol=1e-10)
+        np.testing.assert_allclose(constants["446"], constants["145"], atol=1e-10)
+    else:
+        np.testing.assert_allclose([constants["116"], constants["145"]], 0, atol=1e-10)
+
+
+def test_cubic_nonlinear_piezoelectric_coupling():
+    """Jaramillo-Alvarado et al., Table 4, group 30 (432), doi:10.3390/ma16093432."""
+    vector = GammaRepresentation.polar_vector(primitive_context(503))  # P432
+    strain = vector.sym(2)
+
+    def polarization(s):
+        # Each of the six nonzero g components contains one shear. The common
+        # conversion factor from Voigt strain is absorbed in the free amplitude.
+        xx, xy, xz, yy, yz, zz = s
+        return np.array([[(yy - zz) * yz, (zz - xx) * xz, (xx - yy) * xy]])
+
+    assert_polynomial_span(strain.sym(2).intertwiner_basis(vector), 6, 2, polarization)
+
+
+def test_hexagonal_second_harmonic_generation(hexagonal_lattice):
+    """Wu and Xiong, Fig. 5(b), unmagnetized D6 (doi:10.1063/5.0118711)."""
+    vector = GammaRepresentation.polar_vector(primitive_context(471, hexagonal_lattice))  # P622
+
+    def polarization(field):
+        # The two identical input fields symmetrize the last two indices of beta.
+        x, y, z = field
+        return np.array([[-y * z, x * z, 0]])
+
+    assert_polynomial_span(vector.sym(2).intertwiner_basis(vector), 3, 2, polarization)
 
 
 @pytest.mark.parametrize(
