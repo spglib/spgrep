@@ -283,19 +283,25 @@ class GammaRepresentation:
             raise ValueError("Source and target must share the same space-group context.")
         if np.iscomplexobj(self.matrices) != np.iscomplexobj(target.matrices):
             raise ValueError("Use complexify() explicitly before mixing real and complex scalars.")
-        size = self.dimension * target.dimension
-        projector = np.zeros((size, size), dtype=self.matrices.dtype)
-        for source_matrix, target_matrix in zip(self.matrices, target.matrices):
-            projector += np.kron(np.linalg.inv(source_matrix).T, target_matrix)
-        projector /= self.context.order
-        vectors = _image(projector, atol, rtol)
-        maps = vectors.T.reshape((-1, self.dimension, target.dimension)).transpose(0, 2, 1)
-        residual = 0.0
-        for source_matrix, target_matrix in zip(self.matrices, target.matrices):
-            residual = max(
-                residual, _check_residual(maps @ source_matrix, target_matrix @ maps, atol, rtol)
-            )
-        return IntertwinerBasis(self, target, _readonly(maps), residual, atol, rtol)
+        return _intertwiner_basis(self, target, atol, rtol)
+
+
+def _intertwiner_basis(
+    source: GammaRepresentation, target: GammaRepresentation, atol: float, rtol: float
+) -> IntertwinerBasis:
+    size = source.dimension * target.dimension
+    projector = np.zeros((size, size), dtype=source.matrices.dtype)
+    for source_matrix, target_matrix in zip(source.matrices, target.matrices):
+        projector += np.kron(np.linalg.inv(source_matrix).T, target_matrix)
+    projector /= len(source.matrices)
+    vectors = _image(projector, atol, rtol)
+    maps = vectors.T.reshape((-1, source.dimension, target.dimension)).transpose(0, 2, 1)
+    residual = 0.0
+    for source_matrix, target_matrix in zip(source.matrices, target.matrices):
+        residual = max(
+            residual, _check_residual(maps @ source_matrix, target_matrix @ maps, atol, rtol)
+        )
+    return IntertwinerBasis(source, target, _readonly(maps), residual, atol, rtol)
 
 
 def _image(projector: Matrix, atol: float, rtol: float) -> Matrix:
