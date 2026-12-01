@@ -3,6 +3,7 @@
 from itertools import combinations_with_replacement
 
 import numpy as np
+import pytest
 
 from spgrep import get_spacegroup_irreps_from_primitive_symmetry
 from spgrep.symmetry.context import CrystalFrame, SpaceGroupContext, WaveVector
@@ -57,6 +58,30 @@ def test_cubic_elastic_energy():
     strain = GammaRepresentation.polar_vector(group).sym(2)
     scalar = GammaRepresentation.trivial(group)
     assert_polynomial_span(strain.sym(2).intertwiner_basis(scalar), 6, 2, cubic_elastic_terms)
+
+
+def test_cubic_elastic_dimensions():
+    """OEIS A003082 counts degree-d scalar invariants of cubic strain, starting at d=0."""
+    group = primitive_context(517)  # Pm-3m
+    strain = GammaRepresentation.polar_vector(group).sym(2)
+    scalar = GammaRepresentation.trivial(group)
+    for degree, expected in enumerate([1, 1, 3, 6, 11, 18]):
+        assert len(strain.sym(degree).intertwiner_basis(scalar).maps) == expected, degree
+
+
+@pytest.mark.parametrize(
+    ("hall", "dimensions"),
+    [
+        # Inversion kills even degrees. Degree 2m+1 gives OEIS A002620(m+2).
+        pytest.param(517, [0, 1, 0, 2, 0, 4, 0, 6, 0, 9], id="Pm-3m"),
+        # Degree d >= 1 gives OEIS A008642(d-1).
+        pytest.param(511, [0, 1, 1, 2, 2, 4, 4, 6, 6, 9], id="P-43m"),
+    ],
+)
+def test_polar_vector_equivariant_dimensions(hall, dimensions):
+    vector = GammaRepresentation.polar_vector(primitive_context(hall))
+    for degree, expected in enumerate(dimensions):
+        assert len(vector.sym(degree).intertwiner_basis(vector).maps) == expected, degree
 
 
 def test_cubic_polar_vector():
