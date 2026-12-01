@@ -1872,6 +1872,15 @@ wheels = [
 ]
 
 [[package]]
+name = "mpmath"
+version = "1.3.0"
+source = { registry = "https://pypi.org/simple" }
+sdist = { url = "https://files.pythonhosted.org/packages/e0/47/dd32fa426cc72114383ac549964eecb20ecfd886d1e5ccf5340b55b02f57/mpmath-1.3.0.tar.gz", hash = "sha256:7a28eb2a9774d00c7bc92411c19a89209d5da7c4c9a9e227be8330a23a25b91f", size = 508106, upload-time = "2023-03-07T16:47:11.061Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/43/e3/7d92a15f894aa0c9c4b49b8ee9ac9850d6e63b03c9c32c0367a13ae62209/mpmath-1.3.0-py3-none-any.whl", hash = "sha256:a0b2b9fe80bbcd81a6647ff13108738cfb482d481d826cc0e02f5b35e5c88d2c", size = 536198, upload-time = "2023-03-07T16:47:09.197Z" },
+]
+
+[[package]]
 name = "nbclient"
 version = "0.11.0"
 source = { registry = "https://pypi.org/simple" }
@@ -3388,9 +3397,15 @@ docs = [
     { name = "pybtex" },
     { name = "zensical" },
 ]
+latex = [
+    { name = "mpmath" },
+    { name = "sympy" },
+]
 testing = [
+    { name = "mpmath" },
     { name = "pytest" },
     { name = "pytest-cov" },
+    { name = "sympy" },
 ]
 
 [package.metadata]
@@ -3401,6 +3416,7 @@ requires-dist = [
     { name = "matplotlib", marker = "extra == 'dev'" },
     { name = "mkdocstrings-python", marker = "extra == 'docs'", specifier = ">=2" },
     { name = "moyopy", specifier = ">=0.22" },
+    { name = "mpmath", marker = "extra == 'latex'", specifier = ">=1.3" },
     { name = "nbconvert", marker = "extra == 'docs'" },
     { name = "nbqa", marker = "extra == 'dev'" },
     { name = "notebook", marker = "extra == 'dev'", specifier = ">=7.5.6" },
@@ -3412,10 +3428,12 @@ requires-dist = [
     { name = "pytest-cov", marker = "extra == 'testing'" },
     { name = "seaborn", marker = "extra == 'dev'" },
     { name = "snakeviz", marker = "extra == 'dev'" },
+    { name = "spgrep", extras = ["latex"], marker = "extra == 'testing'" },
+    { name = "sympy", marker = "extra == 'latex'", specifier = ">=1.12" },
     { name = "typing-extensions" },
     { name = "zensical", marker = "extra == 'docs'", specifier = ">=0.0.46" },
 ]
-provides-extras = ["dev", "docs", "testing"]
+provides-extras = ["dev", "docs", "testing", "latex"]
 
 [[package]]
 name = "stack-data"
@@ -3445,6 +3463,18 @@ dependencies = [
 sdist = { url = "https://files.pythonhosted.org/packages/86/86/fe40f683888a112b9d67e60e9dc4f2eef13c387cbfd68520cb311f128d69/symfc-1.8.0.tar.gz", hash = "sha256:a71b1c08eafc2970aff35cd03345971a0b3dd4585a9260c778ea826c33ac8ac1", size = 1244177, upload-time = "2026-11-06T04:04:45.536Z" }
 wheels = [
     { url = "https://files.pythonhosted.org/packages/6c/d5/98d665b1696bb3172f57c1725ba96383c6c767d32efcf971902392d70b52/symfc-1.8.0-py3-none-any.whl", hash = "sha256:b10426af4a513c467ed546955c1107fcc4410e5b586c9f311bf33f7bd208b73f", size = 114982, upload-time = "2026-11-06T04:04:43.807Z" },
+]
+
+[[package]]
+name = "sympy"
+version = "1.14.0"
+source = { registry = "https://pypi.org/simple" }
+dependencies = [
+    { name = "mpmath" },
+]
+sdist = { url = "https://files.pythonhosted.org/packages/83/d3/803453b36afefb7c2bb238361cd4ae6125a569b4db67cd9e79846ba2d68c/sympy-1.14.0.tar.gz", hash = "sha256:d3d3fe8df1e5a0b42f0e7bdf50541697dbe7d23746e894990c030e2b05e72517", size = 7793921, upload-time = "2025-04-27T18:05:01.611Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/a2/09/77d55d46fd61b4a135c444fc97158ef34a095e5681d0a6c10b75bf356191/sympy-1.14.0-py3-none-any.whl", hash = "sha256:e091cc3e99d2141a0ba2847328f5479b05d94a6635cb96148ccb3f34671bd8f5", size = 6299353, upload-time = "2025-04-27T18:04:59.103Z" },
 ]
 
 [[package]]

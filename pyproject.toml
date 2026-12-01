@@ -51,10 +51,15 @@ optional-dependencies.docs = [
   "pybtex",
   "zensical>=0.0.46",
 ]
+optional-dependencies.latex = [
+  "mpmath>=1.3",
+  "sympy>=1.12",
+]
 # Enable version inference
 optional-dependencies.testing = [
   "pytest",
   "pytest-cov",
+  "spgrep[latex]",
 ]
 urls.homepage = "https://github.com/spglib/spgrep"
 
