@@ -29,7 +29,14 @@ class CoordinateBasis:
     """Coordinates of the input space; the representation supplies its crystal frame."""
 
     dimension: int
+    """Positive number of coordinates in the input space."""
+
     coordinates: Coordinates = "abstract"
+    """Coordinate convention: abstract, Cartesian, direct fractional, or reciprocal fractional.
+
+    All spatial conventions require dimension three. Fractional coordinates refer
+    to the crystal frame attached to the representation's context.
+    """
 
     def __post_init__(self) -> None:
         if isinstance(self.dimension, bool) or index(self.dimension) <= 0:
@@ -55,10 +62,31 @@ class SymmetricPowerBasis:
     """
 
     base: CoordinateBasis | SymmetricPowerBasis
+    """Immediate input basis whose components are independent polynomial variables."""
+
     degree: int
+    """Nonnegative homogeneous polynomial degree; zero gives a one-dimensional scalar space."""
+
     exponents: tuple[tuple[int, ...], ...] = field(init=False)
+    """Monomial exponent tuples, one per compressed coordinate.
+
+    Each tuple has length ``base.dimension`` and sums to ``degree``. Ordering follows
+    nondecreasing index sequences; for two variables at degree two it is
+    ``((2, 0), (1, 1), (0, 2))``.
+    """
+
     scales: NDArrayFloat = field(init=False, repr=False)
+    """Immutable normalization factors of shape ``(dimension,)``, aligned with ``exponents``.
+
+    For exponent tuple ``alpha``, the factor is ``sqrt(degree! / prod(alpha_i!))``.
+    Multiplying ordinary monomials by these factors gives the compressed coordinates.
+    """
+
     _words: tuple[tuple[tuple[int, ...], ...], ...] = field(init=False, repr=False)
+    """Nondecreasing index sequences for each degree from zero through ``degree``.
+
+    Used internally to construct compressed actions without expanding full tensors.
+    """
 
     def __post_init__(self) -> None:
         if isinstance(self.degree, bool) or index(self.degree) < 0:
@@ -117,8 +145,17 @@ class GammaRepresentation:
     """
 
     context: SpaceGroupContext
+    """Ordered primitive space-group context shared by compatible representations."""
+
     matrices: Matrix
+    """Immutable real or complex action matrices of shape ``(context.order, dimension, dimension)``.
+
+    Matrix ``i`` acts on coordinate columns in ``basis`` and corresponds to context
+    representative ``i``. Primitive lattice translations act trivially.
+    """
+
     basis: CoordinateBasis | SymmetricPowerBasis
+    """Coordinate layout and normalization used by the action matrices."""
 
     def __init__(self, context: SpaceGroupContext, matrices: ArrayLike) -> None:
         array = np.asarray(matrices, dtype=complex if np.iscomplexobj(matrices) else float)
@@ -287,10 +324,31 @@ class InvariantBasis:
     """Fixed vectors stored as columns in ``representation.basis`` coordinates."""
 
     representation: GammaRepresentation
+    """Representation whose fixed subspace is spanned by ``vectors``."""
+
     vectors: Matrix
+    """Immutable basis columns of shape ``(representation.dimension, number_of_invariants)``.
+
+    Coordinates use ``representation.basis``. Solver-produced columns are orthonormal
+    in the Euclidean coordinate inner product, which need not be the physical metric.
+    """
+
     residual: float
+    """Maximum absolute entry of ``representation.matrices[g] @ vectors - vectors`` over ``g``.
+
+    This unnormalized, coordinate-dependent error is zero for an empty basis.
+    It is not a relative error.
+    """
+
     atol: float
+    """Positive absolute tolerance used for rank selection, trace/rank and invariance checks."""
+
     rtol: float
+    """Nonnegative relative tolerance used for rank selection, trace/rank and invariance checks.
+
+    Invariance is checked entrywise with ``abs(actual - expected) <= atol + rtol * abs(expected)``,
+    where ``expected`` is ``vectors``.
+    """
 
 
 @dataclass(frozen=True, eq=False)
@@ -298,11 +356,34 @@ class IntertwinerBasis:
     """Independent maps with shape ``(number_of_maps, target_dim, source_dim)``."""
 
     source: GammaRepresentation
+    """Domain representation of the maps, defining their input coordinates."""
+
     target: GammaRepresentation
+    """Codomain representation, sharing the source's context and real or complex scalar type."""
+
     maps: Matrix
+    """Immutable independent maps of shape ``(number_of_maps, target.dimension, source.dimension)``.
+
+    Each map sends source coordinate columns to target coordinate columns and satisfies
+    ``A @ source.matrices[g] == target.matrices[g] @ A`` within the stored tolerances.
+    """
+
     residual: float
+    """Maximum absolute entry of ``A @ source.matrices[g] - target.matrices[g] @ A`` over all maps and ``g``.
+
+    This unnormalized, coordinate-dependent error is zero for an empty basis.
+    It is not a relative error.
+    """
+
     atol: float
+    """Positive absolute tolerance used for rank selection, trace/rank and equivariance checks."""
+
     rtol: float
+    """Nonnegative relative tolerance used for rank selection, trace/rank and equivariance checks.
+
+    Equivariance is checked entrywise with ``abs(actual - expected) <= atol + rtol * abs(expected)``,
+    where ``expected`` is ``target.matrices[g] @ A``.
+    """
 
     def monomial_coefficients(self) -> Matrix:
         """Convert maps from a symmetric power to ordinary monomial coefficients.
