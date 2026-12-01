@@ -1,4 +1,30 @@
-# How spin symmetry constrains strain-induced magnetization
+# Restricting a Γ representation to an invariant subspace
+
+A physical constraint can limit the coordinates available to an order parameter
+or response tensor before you impose crystal symmetry. For example, a
+volume-preserving deformation has five independent strain components to first
+order because its symmetric strain tensor has zero trace. Every Cartesian point-group
+rotation preserves that constraint, even though it can mix the five components.
+If you know a basis for the allowed space, you can compute how symmetry acts on
+those coordinates and which combinations it leaves fixed.
+
+Let the columns of $B$ be that basis, expressed in the coordinates of a parent
+Γ representation $D$. A reduced coordinate vector $u$ then represents the
+parent vector $Bu$. The subspace is invariant when every $D(g)$ maps its span
+into itself. In that case the reduced action satisfies
+
+$$
+D(g)B = B D_{\mathrm{red}}(g).
+$$
+
+`restricted = parent.restrict_to_subspace(B)` checks column independence and
+invariance. Its `representation` attribute holds the action in the supplied basis.
+The columns of $B$ can come from a constraint equation, a calculation outside
+spgrep, or an additional symmetry. To find vectors fixed by every group
+operation, call `restricted.invariant_basis()`. Multiplying its columns by $B$
+expresses those vectors in the parent coordinates.
+
+## Strain-induced magnetization in a collinear magnet
 
 Which strains can change the spin magnetization of a collinear magnet? Consider
 a uniform strain at Γ in a tetragonal crystal. In the spin point group used here,
@@ -20,8 +46,6 @@ $$
 \Delta\mathbf M = \mathbf n
 \big[a(\epsilon_{xx}+\epsilon_{yy}) + b\,\epsilon_{zz}\big].
 $$
-
-## Supply the spin-allowed directions
 
 A general linear response maps six strain components to three magnetization
 components, so its tensor has 18 entries. We already know from the continuous
@@ -53,13 +77,9 @@ tensors = (restricted.embedding @ coefficients).T.reshape(-1, 3, 6)
 assert tensors.shape == (2, 3, 6)
 ```
 
-`restrict_to_subspace(B)` checks that the columns are linearly independent
-and that every finite group operation preserves their span. Individual columns
-may mix under a rotation. For example, the fourfold rotation interchanges the
-$xx$ and $yy$ strain components. Calling `invariant_basis()` on the restricted
-action selects their sum and the axial strain. Multiplying by the embedding
-returns the two tensors in the original Cartesian coordinates. Their numerical
-basis can mix the responses proportional to $a$ and $b$.
+The fourfold rotation interchanges the $xx$ and $yy$ strain components.
+Their sum and the axial strain survive as independent responses. The two
+numerical tensors can mix the terms proportional to $a$ and $b$.
 
 Each tensor maps a strain vector ordered as
 $(\epsilon_{xx},\sqrt{2}\epsilon_{xy},\sqrt{2}\epsilon_{xz},

@@ -24,8 +24,8 @@ subgroup-chain enumeration. Read it when choosing an algorithm or studying the
 implementation. [Symmetry-adapted bases](projection.md) explains how projection
 extracts basis functions for a chosen irrep.
 
-[How spin symmetry constrains strain-induced magnetization](spin-constrained-tensors.md)
-shows how to combine a known spin constraint with finite lattice operations.
+[Restricting a Γ representation to an invariant subspace](spin-constrained-tensors.md)
+explains how to compute the group action on coordinates that satisfy a known constraint.
 
 ## Further reading
 
