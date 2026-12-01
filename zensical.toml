@@ -41,6 +41,7 @@ nav = [
       { "Intertwiner" = "formulation/algorithm/intertwiner.md" },
     ] },
     { "Symmetry-adapted basis" = "formulation/projection.md" },
+    { "Spin symmetry and strain-induced magnetization" = "formulation/spin-constrained-tensors.md" },
   ] },
   { "API reference" = [
     "api/api.md",
