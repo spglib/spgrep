@@ -413,6 +413,27 @@ def _intertwiner_basis(
     atol: float,
     rtol: float,
 ) -> IntertwinerBasis:
+    """Compute a basis of intertwining maps by averaging over the finite quotient.
+
+    Let U_g and W_g be the source and target matrices for the same representative
+    g. A map A intertwines them when A U_g = W_g A. Equivalently, A is fixed by
+    the action A -> W_g A U_g^{-1}. For a little group, the caller has already
+    checked that the translation characters agree and the multipliers cancel,
+    so this action descends to the finite quotient H.
+
+    1. Stack the columns of A into a vector. In these coordinates the action
+       has matrix kron(U_g^{-T}, W_g), where the transpose is an ordinary
+       transpose even for complex matrices. Average these matrices over H to
+       obtain the Reynolds projector P. Its image is the space of fixed maps.
+    2. Extract an orthonormal basis for the image from the left singular vectors
+       of P whose singular values exceed atol + rtol * s_max. This works for
+       oblique projectors as well. Check the numerical rank against trace(P),
+       since the trace of an idempotent equals its rank.
+    3. Unstack each vector column by column into a (target_dim, source_dim)
+       map. Check A U_g against W_g A entrywise for every map and representative
+       using atol and rtol. Return the maps and the largest absolute entry of
+       their differences, or zero residual when the basis is empty.
+    """
     size = source.dimension * target.dimension
     projector = np.zeros((size, size), dtype=source.matrices.dtype)
     for source_matrix, target_matrix in zip(source.matrices, target.matrices):
