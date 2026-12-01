@@ -7,6 +7,7 @@ from spgrep.core import (
     get_crystallographic_pointgroup_irreps_from_symmetry,
     get_spacegroup_irreps,
     get_spacegroup_irreps_from_primitive_symmetry,
+    get_spacegroup_spinor_irreps,
 )
 from spgrep.rep.irreps import is_unique_irreps
 from spgrep.rep.representation import is_representation, is_unitary
@@ -147,6 +148,33 @@ def test_get_spacegroup_irreps(method, kpoint, shape_expect, num_sym_expect, cor
         assert is_unitary(irrep)
 
     assert is_unique_irreps(irreps)
+
+
+@pytest.mark.parametrize("solver", [get_spacegroup_irreps, get_spacegroup_spinor_irreps])
+@pytest.mark.parametrize("custom_basis", [False, True])
+def test_centering_phases_in_reciprocal_basis(corundum_cell, solver, custom_basis):
+    lattice, _, _ = corundum_cell
+    kpoint_conv = [1, 0.5, 0.25]
+    if custom_basis:
+        b1, b2, b3 = np.linalg.inv(lattice).T
+        reciprocal_lattice = np.array([2 * b2, b3, b1 + b2])
+        kpoint = [-0.25, 0.25, 1]
+    else:
+        reciprocal_lattice = None
+        kpoint = kpoint_conv
+
+    irreps, *_, rotations, translations, mapping = solver(
+        *corundum_cell, kpoint=kpoint, reciprocal_lattice=reciprocal_lattice
+    )
+    # Each of the three R-centering translations acts by its Bloch phase.
+    pure_translations = np.all(rotations[mapping] == np.eye(3), axis=(1, 2))
+    assert np.count_nonzero(pure_translations) == 3
+    phases = np.exp(-2j * np.pi * (translations[mapping][pure_translations] @ kpoint_conv))
+    assert irreps
+    for irrep in irreps:
+        np.testing.assert_allclose(
+            irrep[pure_translations], phases[:, None, None] * np.eye(irrep.shape[-1]), atol=1e-8
+        )
 
 
 def _structure_from_hall_number(hall_number):
