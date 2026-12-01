@@ -317,16 +317,17 @@ def test_magnetic_small_coreps_with_antiunitary_operations(uni_number, kpoint):
 
 
 @pytest.mark.parametrize(
-    "positions,magmoms,num_anti_linear",
+    "positions,magmoms,order,num_anti_linear",
     [
         # Type II (grey group): every operation appears with and without time reversal
-        ([[0, 0, 0]], [0.0], 16),
+        pytest.param([[0, 0, 0]], [0.0], 32, 16, id="grey-group"),
         # Type IV: the body-centering translation is an anti-translation
-        ([[0, 0, 0], [0.5, 0.5, 0.5]], [1.0, -1.0], 16),
+        pytest.param([[0, 0, 0], [0.5, 0.5, 0.5]], [1.0, -1.0], 32, 16, id="anti-translation"),
+        # Ferromagnet along c in a tetragonal cell: 4/mm'm'
+        pytest.param([[0, 0, 0]], [[0.0, 0.0, 1.0]], 16, 8, id="vector-moment"),
     ],
 )
-def test_get_spacegroup_spinor_coreps_with_shared_rotations(positions, magmoms, num_anti_linear):
-    # An anti-linear operation shares its rotation with a linear one in these groups
+def test_get_spacegroup_spinor_coreps(positions, magmoms, order, num_anti_linear):
     lattice = np.diag([3.0, 3.0, 4.0])
     numbers = [1] * len(positions)
     kpoint = np.array([0, 0, 0.5])
@@ -337,33 +338,8 @@ def test_get_spacegroup_spinor_coreps_with_shared_rotations(positions, magmoms, 
         )
     )
 
-    assert len(rotations) == 32
+    assert len(rotations) == order
     assert np.count_nonzero(time_reversals) == num_anti_linear
-    assert np.array_equal(anti_linear, time_reversals[little] == 1)
-    for corep in coreps:
-        _assert_small_corep_law(
-            rotations[little],
-            translations[little],
-            time_reversals[little],
-            kpoint,
-            corep,
-            factor_system,
-        )
-
-
-def test_get_spacegroup_spinor_coreps_with_noncollinear_magmoms():
-    # Ferromagnet along c in a tetragonal cell: 4/mm'm'
-    lattice = np.diag([3.0, 3.0, 4.0])
-    kpoint = np.array([0, 0, 0.5])
-
-    coreps, factor_system, _, anti_linear, rotations, translations, time_reversals, little = (
-        get_spacegroup_spinor_irreps(
-            lattice, np.zeros((1, 3)), [1], magmoms=np.array([[0.0, 0.0, 1.0]]), kpoint=kpoint
-        )
-    )
-
-    assert len(rotations) == 16
-    assert np.count_nonzero(time_reversals) == 8
     assert np.array_equal(anti_linear, time_reversals[little] == 1)
     for corep in coreps:
         _assert_small_corep_law(
