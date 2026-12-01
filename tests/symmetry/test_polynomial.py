@@ -217,3 +217,42 @@ def test_nonzero_k_glide_representation_is_rejected():
     small_rep = np.where(group.rotations[:, 1, 1] == -1, 1j, 1)
     with pytest.raises(ValueError, match="Gamma quotient"):
         GammaRepresentation(group, small_rep[:, None, None])
+
+
+def test_gamma_tensor_product_coordinates(oblique_context):
+    direct = GammaRepresentation.polar_vector(oblique_context, coordinates="fractional")
+    reciprocal = GammaRepresentation.reciprocal_vector(oblique_context)
+    plane = GammaRepresentation(oblique_context, reciprocal.matrices[:, :2, :2])
+    product = direct @ plane
+    assert product.basis.left is direct.basis
+    assert product.basis.right is plane.basis
+    x, y = [1, 2, 3], [4, 5]
+    coords = product.basis.evaluate(x, y)
+    np.testing.assert_array_equal(coords, [4, 5, 8, 10, 12, 15])
+    np.testing.assert_array_equal(
+        product.basis.evaluate(np.array(x, dtype=np.int8) * 10, np.array(y, dtype=np.int8) * 10),
+        100 * coords,
+    )
+    for action, left, right in zip(product.matrices, direct.matrices, plane.matrices):
+        np.testing.assert_allclose(action @ coords, np.outer(left @ x, right @ y).ravel())
+    with pytest.raises(ValueError, match="dimension"):
+        product.basis.evaluate(y, x)
+    with pytest.raises(ValueError, match="finite"):
+        product.basis.evaluate([1, np.nan, 3], y)
+    with pytest.raises(ValueError, match="same space-group context"):
+        _ = direct @ GammaRepresentation.trivial(oblique_context.change_basis(np.eye(3)))
+    with pytest.raises(ValueError, match="complexify"):
+        _ = direct @ plane.complexify()
+
+
+def test_complex_gamma_tensor_product(cyclic_context):
+    phases = cyclic_context.rotations[:, 0, 0] + 1j * cyclic_context.rotations[:, 1, 0]
+    left = GammaRepresentation(cyclic_context, phases[:, None, None])
+    right = GammaRepresentation(cyclic_context, phases.conj()[:, None, None])
+    scalar = GammaRepresentation.trivial(cyclic_context, scalar="complex")
+    maps = (left @ right).intertwiner_basis(scalar)
+    assert maps.maps.shape == (1, 1, 1)
+    np.testing.assert_allclose(maps.evaluate([1j], [1j]), -maps.evaluate([1], [1]))
+    assert (left @ left).intertwiner_basis(scalar).evaluate([1j], [1j]).shape == (0, 1)
+    with pytest.raises(TypeError, match="both factor vectors"):
+        maps.evaluate([1j])

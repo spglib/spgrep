@@ -71,6 +71,43 @@ def test_cubic_elastic_dimensions():
         assert len(strain.sym(degree).intertwiner_basis(scalar).maps) == expected, degree
 
 
+def test_cubic_magnetoelastic_energy():
+    """Energies linear in general strain and quadratic in unconstrained axial magnetization."""
+    group = primitive_context(517)  # Pm-3m
+    polar = GammaRepresentation.polar_vector(group)
+    strain = polar.sym(2)
+    axial = GammaRepresentation(
+        group, np.linalg.det(polar.matrices)[:, None, None] * polar.matrices
+    )
+    magnetic_pairs = axial.sym(2)
+    energy = (strain @ magnetic_pairs).intertwiner_basis(GammaRepresentation.trivial(group))
+    assert energy.maps.shape == (3, 1, 36)
+
+    # The six directions determine every magnetic quadratic by polarization.
+    directions = [[1, 0, 0], [0, 1, 0], [0, 0, 1], [1, 1, 0], [1, 0, 1], [0, 1, 1]]
+    actual, expected = [], []
+    for s in np.eye(6):
+        xx, xy, xz, yy, yz, zz = s
+        for m in directions:
+            x, y, z = m
+            diagonal = xx * x * x + yy * y * y + zz * z * z
+            cross = (xx + yy + zz) * (x * x + y * y + z * z) - diagonal
+            shear = (xy * x * y + xz * x * z + yz * y * z) / np.sqrt(2)
+            expected.append([diagonal, cross, shear])
+            actual.append(energy.evaluate(s, magnetic_pairs.basis.evaluate(m))[:, 0])
+    assert np.linalg.matrix_rank(actual) == np.linalg.matrix_rank(expected) == 3
+    assert np.linalg.matrix_rank(np.column_stack((actual, expected)), tol=1e-10) == 3
+
+    s, m = np.arange(1, 7), np.array([2, -3, 1])
+    values = energy.evaluate(s, magnetic_pairs.basis.evaluate(m))
+    np.testing.assert_allclose(energy.evaluate(s, magnetic_pairs.basis.evaluate(-m)), values)
+    for strain_action, axial_action in zip(strain.matrices, axial.matrices):
+        transformed = energy.evaluate(
+            strain_action @ s, magnetic_pairs.basis.evaluate(axial_action @ m)
+        )
+        np.testing.assert_allclose(transformed, values, atol=1e-10)
+
+
 @pytest.mark.parametrize(
     ("hall", "dimensions"),
     [
