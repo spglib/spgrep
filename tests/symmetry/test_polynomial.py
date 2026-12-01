@@ -1,9 +1,11 @@
 """Independent tensor and polynomial checks, including nonorthogonal coordinates."""
 
+from dataclasses import replace
 from itertools import product
 
 import numpy as np
 import pytest
+import sympy as sp
 
 from spgrep.symmetry.context import CrystalFrame, SpaceGroupContext
 from spgrep.symmetry.polynomial import CoordinateBasis, GammaRepresentation, SymmetricPowerBasis
@@ -92,6 +94,57 @@ def test_normalization_and_nested_variables(cyclic_context):
         quadratic_strain.basis.evaluate(point), tensor_embedding(6, 2).T @ tensor
     )
     assert SymmetricPowerBasis(strain.basis, 8).dimension == 1287
+
+
+def test_latex_reciprocal_quadratic(oblique_context):
+    # The two-dimensional basal representation has a unique invariant quadratic.
+    reciprocal = GammaRepresentation.reciprocal_vector(oblique_context, coordinates="fractional")
+    basal = GammaRepresentation(oblique_context, reciprocal.matrices[:, :2, :2])
+    result = basal.sym(2).intertwiner_basis(GammaRepresentation.trivial(oblique_context))
+    x, y = sp.symbols("x y")
+    sign = np.sign(result.evaluate([1, 0]).item())
+    expected = int(sign) * sp.sqrt(10) * (x**2 + x * y + y**2) / 5
+    assert result.to_latex(["x", "y"]) == [sp.latex(expected)]
+    np.testing.assert_allclose(result.evaluate([2, 3]), float(expected.subs({x: 2, y: 3})))
+    with pytest.raises(ValueError, match="variable names"):
+        result.to_latex(["x", "x"])
+
+
+def test_latex_algebraic_and_decimal_coefficients(cyclic_context):
+    trivial = GammaRepresentation.trivial(cyclic_context, scalar="complex")
+    constant = trivial.sym(0).intertwiner_basis(trivial)
+    expected = [
+        sp.sqrt(2) / 3,
+        (1 + sp.sqrt(5)) / 2,
+        2 ** sp.Rational(1, 3),
+        sp.I * sp.sqrt(3) / 2,
+    ]
+    for exact in expected:
+        numerical = replace(constant, maps=np.array([[[complex(exact)]]]))
+        assert numerical.to_latex() == [sp.latex(sp.factor_terms(exact))]
+    value = np.pi + 1e-14j
+    numerical = replace(constant, maps=np.array([[[value]]]))
+    decimal = sp.Float(repr(float(np.pi)), 17)
+    assert numerical.to_latex() == [sp.latex(decimal)]
+    assert numerical.to_latex(algebraic=False, atol=0) == [
+        sp.latex(decimal + sp.I * sp.Float("1e-14", 17))
+    ]
+
+
+def test_latex_vector_and_product_coordinates(cyclic_context):
+    vector = GammaRepresentation.polar_vector(cyclic_context)
+    scalar = GammaRepresentation.trivial(cyclic_context)
+    column = scalar.sym(1).intertwiner_basis(vector)
+    amplitude = round(column.evaluate([1]).item(2))
+    assert abs(amplitude) == 1
+    assert column.to_latex(["t"]) == [sp.latex(sp.Matrix([0, 0, amplitude * sp.Symbol("t")]))]
+    # Independent coordinates of the two factors, with the right index varying fastest.
+    bilinear = (scalar @ scalar).intertwiner_basis(scalar)
+    assert bilinear.to_latex(["u", "v"]) == [
+        sp.latex(round(bilinear.evaluate([1], [1]).item()) * sp.Symbol("u") * sp.Symbol("v"))
+    ]
+    odd = GammaRepresentation(cyclic_context, cyclic_context.rotations[:, :2, :2])
+    assert odd.sym(1).intertwiner_basis(scalar).to_latex() == []
 
 
 def test_real_intertwiner_multiplicity_and_polynomial_evaluation(cyclic_context):

@@ -75,6 +75,30 @@ Use `complexify()` explicitly when extending a real representation to complex
 scalars. Complex polynomial evaluation is holomorphic in the supplied coordinates;
 conjugate variables are not introduced automatically.
 
+## Display the polynomials as LaTeX
+
+Install `spgrep[latex]` to print each computed map as a scalar expression or a
+column vector. In a notebook, render the reciprocal-vector example above with
+
+```python
+from IPython.display import Math, display
+
+for formula in polynomials.to_latex(["q_1", "q_2", "q_3"]):
+    display(Math(formula))
+```
+
+For example, one possible normalized basis is
+
+$$
+-\frac{\sqrt{10}}{5}(q_1^2+q_1q_2+q_2^2),\qquad q_3^2.
+$$
+
+The formatter keeps the solver's choice of basis. It looks for simple algebraic
+numbers near each numerical coefficient, including its real and imaginary parts.
+The default absolute tolerance is $10^{-12}$. Such matches are numerical
+identifications. Unmatched coefficients appear as decimals. To inspect the
+floating-point values, use `polynomials.to_latex(algebraic=False, atol=0)`.
+
 ## Interpret tensor and polynomial coordinates
 
 The symmetric-power basis uses

@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from collections.abc import Sequence
 from dataclasses import dataclass, field
 from itertools import combinations_with_replacement
 from math import factorial, prod, sqrt
@@ -660,6 +661,34 @@ class IntertwinerBasis:
         if not isinstance(self.source.basis, SymmetricPowerBasis):
             raise TypeError("Monomial conversion requires a symmetric-power source.")
         return self.maps * self.source.basis.scales
+
+    def to_latex(
+        self,
+        variables: Sequence[str] | None = None,
+        *,
+        algebraic: bool = True,
+        atol: float = 1e-12,
+    ) -> list[str]:
+        """Return one LaTeX expression per basis map (a column for vector outputs).
+
+        Install ``spgrep[latex]`` to use this method. Variable names default to
+        x_1, x_2, ... . A symmetric power uses its immediate base coordinates.
+        A tensor product takes all left coordinates followed by all right coordinates.
+
+        Real and imaginary parts within absolute tolerance of zero are omitted.
+        With ``algebraic=True``, small rational and algebraic numbers of degree up
+        to three are recognized numerically within the same tolerance. Other
+        coefficients are printed as decimals. Set ``algebraic=False, atol=0``
+        to display the floating-point coefficients. The stored maps are unchanged.
+        """
+        try:
+            from spgrep.symmetry._polynomial_latex import render_maps
+        except ModuleNotFoundError as exc:
+            if exc.name in ("sympy", "mpmath"):
+                raise ImportError("Install spgrep[latex] to render polynomial maps.") from exc
+            raise
+
+        return render_maps(self, variables, algebraic=algebraic, atol=atol)
 
     def evaluate(self, components: ArrayLike, right: ArrayLike | None = None) -> Matrix:
         """Evaluate the maps, returning shape ``(number_of_maps, target_dim)``.
