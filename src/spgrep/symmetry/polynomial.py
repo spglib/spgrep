@@ -1,8 +1,4 @@
-"""Compressed polynomial spaces for translation-trivial space-group representations.
-
-These APIs apply at Gamma. They do not import nonzero-wave-vector small
-representations or remove their translation phases.
-"""
+"""Compressed polynomial spaces at Gamma and on single-sector little groups."""
 
 from __future__ import annotations
 
@@ -15,8 +11,8 @@ from typing import Literal, TypeAlias
 import numpy as np
 from numpy.typing import ArrayLike
 
-from spgrep.symmetry.context import SpaceGroupContext, _readonly
-from spgrep.utils import NDArrayComplex, NDArrayFloat
+from spgrep.symmetry.context import SpaceGroupContext, WaveVector, _readonly
+from spgrep.utils import NDArrayComplex, NDArrayFloat, NDArrayInt
 
 Matrix: TypeAlias = NDArrayFloat | NDArrayComplex
 Coordinates: TypeAlias = Literal[
@@ -279,6 +275,8 @@ class GammaRepresentation:
         The dense projector has ``(source.dimension * target.dimension)**2``
         entries. This initial solver is intended for small output representations.
         """
+        if not isinstance(target, GammaRepresentation):
+            raise TypeError("A Gamma representation requires a Gamma target.")
         if self.context is not target.context:
             raise ValueError("Source and target must share the same space-group context.")
         if np.iscomplexobj(self.matrices) != np.iscomplexobj(target.matrices):
@@ -286,8 +284,134 @@ class GammaRepresentation:
         return _intertwiner_basis(self, target, atol, rtol)
 
 
+@dataclass(frozen=True, eq=False, init=False)
+class LittleGroupRepresentation:
+    """Complex linear action on one Bloch sector of a specified little group.
+
+    Pass a wave vector and one small representation with its operation mapping
+    from `get_spacegroup_irreps_from_primitive_symmetry(real=False)`. Matrices
+    include the phases of the supplied space-group representatives. Symmetric
+    powers keep the original little group even when the new sector has a larger
+    stabilizer. The resulting maps describe polynomials on this one star arm.
+    """
+
+    sector: WaveVector
+    """Bloch label defining the action of primitive translations on every component."""
+
+    mapping_little_group: NDArrayInt
+    """Indices of the acting representatives in ascending parent-context order."""
+
+    matrices: NDArrayComplex
+    """Complex action matrices of shape `(little_group_order, dimension, dimension)` in mapping order."""
+
+    basis: CoordinateBasis | SymmetricPowerBasis
+    """Input coordinates or the normalized monomial basis of a symmetric power."""
+
+    def __init__(
+        self, sector: WaveVector, matrices: ArrayLike, *, mapping_little_group: ArrayLike
+    ) -> None:
+        context = sector.context
+        indices = sector.mapping_little_group
+        mapping = np.asarray(mapping_little_group)
+        if (
+            mapping.dtype.kind not in "iu"
+            or mapping.shape != indices.shape
+            or not np.array_equal(np.sort(mapping), indices)
+        ):
+            raise ValueError("mapping_little_group must index every little-group operation once.")
+        array = np.asarray(matrices, dtype=complex)
+        if (
+            array.ndim != 3
+            or array.shape[0] != len(indices)
+            or array.shape[1] == 0
+            or array.shape[1] != array.shape[2]
+            or not np.all(np.isfinite(array))
+        ):
+            raise ValueError("Expected finite square matrices in the supplied operation order.")
+        array = array[np.argsort(mapping)]
+        identity = context.identity_index
+        identity_phase = sector.translation_phase(context.translations[identity])
+        if not np.allclose(
+            array[np.searchsorted(indices, identity)],
+            identity_phase * np.eye(array.shape[1]),
+            atol=context.atol,
+            rtol=0,
+        ):
+            raise ValueError("Identity representative has the wrong translation action.")
+        products = context.product_table[np.ix_(indices, indices)]
+        local = np.searchsorted(indices, products)
+        if np.any(local >= len(indices)) or not np.array_equal(indices[local], products):
+            raise ValueError("Wave-vector stabilizer is not closed at the context tolerance.")
+        factors = sector.factor_system
+        for i, matrix in enumerate(array):
+            if not np.allclose(
+                matrix @ array,
+                factors[i, :, None, None] * array[local[i]],
+                atol=context.atol,
+                rtol=0,
+            ):
+                raise ValueError("Small matrices violate the space-group translation-carry law.")
+        object.__setattr__(self, "sector", sector)
+        object.__setattr__(self, "mapping_little_group", _readonly(indices))
+        object.__setattr__(self, "matrices", _readonly(array))
+        object.__setattr__(self, "basis", CoordinateBasis(array.shape[1]))
+
+    @property
+    def dimension(self) -> int:
+        """Number of coordinates on this star arm."""
+        return self.basis.dimension
+
+    def sym(self, degree: int) -> LittleGroupRepresentation:
+        """Take a symmetric power on the same operations, with sector `degree * k`."""
+        basis = SymmetricPowerBasis(self.basis, degree)
+        result = object.__new__(LittleGroupRepresentation)
+        object.__setattr__(
+            result,
+            "sector",
+            WaveVector(self.sector.context, basis.degree * self.sector.fractional),
+        )
+        object.__setattr__(result, "mapping_little_group", self.mapping_little_group)
+        object.__setattr__(result, "basis", basis)
+        object.__setattr__(
+            result, "matrices", _readonly(np.array([basis._action(m) for m in self.matrices]))
+        )
+        return result
+
+    def intertwiner_basis(
+        self, target: LittleGroupRepresentation, *, atol: float = 1e-8, rtol: float = 1e-7
+    ) -> IntertwinerBasis:
+        """Compute maps on the common little group, including lattice translations.
+
+        For scalar output use the degree-zero power of the input. Inequivalent
+        translation sectors give an empty basis. For equivalent sectors the
+        representative multipliers must cancel before averaging on map space.
+        """
+        if not isinstance(target, LittleGroupRepresentation):
+            raise TypeError("A little-group representation requires a little-group target.")
+        context = self.sector.context
+        indices = self.mapping_little_group
+        if context is not target.sector.context or not np.array_equal(
+            indices, target.mapping_little_group
+        ):
+            raise ValueError(
+                "Representations must share the same context and little-group domain."
+            )
+        if not self.sector.is_equivalent(target.sector):
+            _validate_tolerances(atol, rtol)
+            maps = np.empty((0, target.dimension, self.dimension), dtype=complex)
+            return IntertwinerBasis(self, target, _readonly(maps), 0.0, atol, rtol)
+        carries = context.translation_carries[np.ix_(indices, indices)]
+        delta = self.sector.fractional - target.sector.fractional
+        if not np.allclose(np.exp(-2j * np.pi * (carries @ delta)), 1, atol=context.atol, rtol=0):
+            raise ValueError("Little-group multipliers do not cancel at the context tolerance.")
+        return _intertwiner_basis(self, target, atol, rtol)
+
+
 def _intertwiner_basis(
-    source: GammaRepresentation, target: GammaRepresentation, atol: float, rtol: float
+    source: GammaRepresentation | LittleGroupRepresentation,
+    target: GammaRepresentation | LittleGroupRepresentation,
+    atol: float,
+    rtol: float,
 ) -> IntertwinerBasis:
     size = source.dimension * target.dimension
     projector = np.zeros((size, size), dtype=source.matrices.dtype)
@@ -304,9 +428,13 @@ def _intertwiner_basis(
     return IntertwinerBasis(source, target, _readonly(maps), residual, atol, rtol)
 
 
-def _image(projector: Matrix, atol: float, rtol: float) -> Matrix:
+def _validate_tolerances(atol: float, rtol: float) -> None:
     if not np.isfinite(atol) or not np.isfinite(rtol) or atol <= 0 or rtol < 0:
         raise ValueError("atol must be positive and rtol nonnegative, both finite.")
+
+
+def _image(projector: Matrix, atol: float, rtol: float) -> Matrix:
+    _validate_tolerances(atol, rtol)
     columns, singular_values, _ = np.linalg.svd(projector, full_matrices=False)
     rank = int(np.count_nonzero(singular_values > atol + rtol * singular_values[0]))
     trace = np.trace(projector)
@@ -361,10 +489,10 @@ class InvariantBasis:
 class IntertwinerBasis:
     """Independent maps with shape ``(number_of_maps, target_dim, source_dim)``."""
 
-    source: GammaRepresentation
+    source: GammaRepresentation | LittleGroupRepresentation
     """Domain representation of the maps, defining their input coordinates."""
 
-    target: GammaRepresentation
+    target: GammaRepresentation | LittleGroupRepresentation
     """Codomain representation, sharing the source's context and real or complex scalar type."""
 
     maps: Matrix

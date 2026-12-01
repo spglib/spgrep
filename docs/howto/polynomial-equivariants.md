@@ -2,8 +2,9 @@
 
 Use this guide to calculate homogeneous polynomials that transform as a chosen
 output representation. The input and output actions must have trivial primitive
-lattice translations. The API supports real or complex linear actions; nonzero
-Bloch sectors, spinor projective actions, and anti-linear actions are not supported.
+lattice translations. The Gamma API supports real or complex linear actions.
+For complex polynomials on a single nonzero Bloch sector, use
+[`LittleGroupRepresentation`](../api/api_symmetry.md#spgrep.symmetry.polynomial.LittleGroupRepresentation).
 
 You need ordered symmetry operations in a primitive cell and its row-wise lattice
 vectors. If your input uses a conventional cell, follow the
