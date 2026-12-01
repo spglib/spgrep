@@ -16,6 +16,7 @@ from spgrep.spinor import (
     enumerate_spinor_small_representations,
     get_spinor_factor_system,
 )
+from spgrep.symmetry.context import CrystalFrame
 from spgrep.symmetry.enumerate import (
     enumerate_small_representations,
     enumerate_unitary_irreps,
@@ -89,13 +90,9 @@ def get_spacegroup_irreps(
         Let ``i = mapping_little_group[idx]``.
         ``(rotations[i], translations[i])`` belongs to the little group of given space space group and kpoint.
     """
-    kpoint = np.asarray(kpoint, dtype=float)
-    # Transform given `kpoint` in dual of `lattice`
-    dual_lattice = np.linalg.inv(lattice).T
-    if reciprocal_lattice is None:
-        reciprocal_lattice = dual_lattice
-    # kpoint @ reciprocal_lattice == kpoint_conv @ dual_lattice
-    kpoint_conv = kpoint @ reciprocal_lattice @ np.linalg.inv(dual_lattice)
+    kpoint_conv = CrystalFrame.from_lattice(lattice).reciprocal_from_basis(
+        kpoint, reciprocal_lattice
+    )
 
     rotations, translations, _, to_primitive = search_symmetry(
         lattice, positions, numbers, symprec=symprec
@@ -495,15 +492,9 @@ def get_spacegroup_spinor_irreps(
     """
     if kpoint is None:
         kpoint = np.zeros(3)
-    else:
-        kpoint = np.asarray(kpoint, dtype=float)
-
-    # Transform given `kpoint` in dual of `lattice`
-    dual_lattice = np.linalg.inv(lattice).T
-    if reciprocal_lattice is None:
-        reciprocal_lattice = dual_lattice
-    # kpoint @ reciprocal_lattice == kpoint_conv @ dual_lattice
-    kpoint_conv = kpoint @ reciprocal_lattice @ np.linalg.inv(dual_lattice)
+    kpoint_conv = CrystalFrame.from_lattice(lattice).reciprocal_from_basis(
+        kpoint, reciprocal_lattice
+    )
 
     rotations, translations, time_reversals, to_primitive = search_symmetry(
         lattice, positions, numbers, magmoms, symprec=symprec

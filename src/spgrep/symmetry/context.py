@@ -91,6 +91,23 @@ class CrystalFrame:
         scale = 2 * np.pi if angular else 1.0
         return scale * (_vector(components, "components") @ self.reciprocal_lattice)
 
+    def reciprocal_from_basis(
+        self, components: ArrayLike, reciprocal_lattice: ArrayLike | None = None
+    ) -> NDArrayFloat:
+        """Express a reciprocal vector in this frame's fractional reciprocal coordinates.
+
+        The input basis has Cartesian rows in cycles per unit length. Omitting it
+        means the components already use this frame's reciprocal basis. Components
+        are retained without reduction modulo the reciprocal lattice.
+        """
+        vector = _vector(components, "components")
+        if reciprocal_lattice is None:
+            return vector
+        basis = _real_array(reciprocal_lattice, "reciprocal_lattice")
+        if basis.shape != (3, 3):
+            raise ValueError("reciprocal_lattice must have shape (3, 3).")
+        return (vector @ basis) @ self.lattice.T
+
 
 @dataclass(frozen=True, eq=False)
 class SpaceGroupContext:
