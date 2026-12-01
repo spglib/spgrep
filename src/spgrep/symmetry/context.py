@@ -42,7 +42,10 @@ class CrystalFrame:
     """
 
     lattice: NDArrayFloat
+    """Immutable array of shape ``(3, 3)`` with direct lattice vectors as Cartesian rows."""
+
     origin: NDArrayFloat = field(default_factory=lambda: np.zeros(3))
+    """Immutable Cartesian position of the fractional origin, shape ``(3,)``."""
 
     def __post_init__(self) -> None:
         lattice = _real_array(self.lattice, "lattice")
@@ -94,12 +97,44 @@ class SpaceGroupContext:
     """
 
     frame: CrystalFrame
+    """Primitive direct lattice and origin defining the fractional coordinate system."""
+
     rotations: NDArrayInt
+    """Immutable integer rotations of shape ``(order, 3, 3)``, acting on fractional columns."""
+
     translations: NDArrayFloat
+    """Immutable fractional translations of shape ``(order, 3)``, in rotation order.
+
+    Representative ``i`` acts as ``x -> rotations[i] @ x + translations[i]``.
+    Lattice-vector offsets are retained rather than reduced modulo one.
+    """
+
     atol: float = 1e-8
+    """Positive absolute tolerance for validation and reciprocal-label comparisons.
+
+    Relative tolerance is zero. Metric preservation is checked after normalizing
+    the metric by its Frobenius norm.
+    """
+
     product_table: NDArrayInt = field(init=False, repr=False)
+    """Immutable quotient multiplication table of shape ``(order, order)``.
+
+    Entry ``[i, j]`` indexes the representative of ``g_i g_j`` modulo primitive
+    lattice translations, with rotation ``rotations[i] @ rotations[j]``.
+    """
+
     translation_carries: NDArrayInt = field(init=False, repr=False)
+    """Immutable integer translation offsets of shape ``(order, order, 3)``.
+
+    Entry ``[i, j]`` is ``t_i + R_i @ t_j - t_product_table[i, j]`` in primitive
+    fractional coordinates; it records the translation lost in the quotient table.
+    """
+
     identity_index: int = field(init=False)
+    """Index of the representative with identity rotation.
+
+    Its translation may be a nonzero primitive lattice vector.
+    """
 
     def __post_init__(self) -> None:
         if not np.isfinite(self.atol) or self.atol <= 0:
@@ -199,7 +234,14 @@ class WaveVector:
     """
 
     context: SpaceGroupContext
+    """Ordered primitive space-group context defining the reciprocal basis and operations."""
+
     fractional: NDArrayFloat
+    """Immutable reciprocal components of shape ``(3,)``, without a factor of ``2*pi``.
+
+    The supplied reciprocal representative is retained without wrapping modulo one.
+    A lattice translation ``n`` acts with phase ``exp(-2*pi*i*fractional.n)``.
+    """
 
     def __post_init__(self) -> None:
         object.__setattr__(self, "fractional", _readonly(_vector(self.fractional, "fractional")))

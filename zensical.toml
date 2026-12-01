@@ -22,6 +22,7 @@ nav = [
   { "How-to guides" = [
     "howto/index.md",
     { "Calculate irreps from primitive symmetry" = "howto/primitive-symmetry.md" },
+    { "Generate polynomial equivariants at Gamma" = "howto/polynomial-equivariants.md" },
   ] },
   { "Explanation" = [
     "formulation/formulation.md",

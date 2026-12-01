@@ -41,6 +41,16 @@ explicit coordinate and operation correspondence even if their groups are isomor
 
 ::: spgrep.symmetry.tensor
 
+## Polynomial spaces at Gamma
+
+`GammaRepresentation` describes actions with trivial primitive translations.
+Its symmetric powers retain normalized monomial coordinates. Fixed tensors and
+polynomial coefficient maps have separate result types; these differ in
+nonorthogonal crystallographic coordinates. See the
+[polynomial guide](../howto/polynomial-equivariants.md) for a complete example.
+
+::: spgrep.symmetry.polynomial
+
 ## Transformation of symmetry operations
 
 ::: spgrep.symmetry.transform
