@@ -226,10 +226,14 @@ class SpaceGroupContext:
         return len(self.rotations)
 
     @property
+    def inverse_indices(self) -> NDArrayInt:
+        """For each representative, index its inverse modulo primitive translations."""
+        return np.argmax(self.product_table == self.identity_index, axis=1)
+
+    @property
     def reciprocal_rotations(self) -> NDArrayInt:
         """Integer inverse transposes acting on fractional reciprocal columns in operation order."""
-        inverse_indices = np.argmax(self.product_table == self.identity_index, axis=1)
-        return self.rotations[inverse_indices].transpose(0, 2, 1)
+        return self.rotations[self.inverse_indices].transpose(0, 2, 1)
 
     def change_basis(
         self, transformation: ArrayLike, *, origin_shift: ArrayLike = (0, 0, 0)

@@ -547,8 +547,14 @@ def _intertwiner_basis(
     """
     size = source.dimension * target.dimension
     projector = np.zeros((size, size), dtype=source.matrices.dtype)
-    for source_matrix, target_matrix in zip(source.matrices, target.matrices):
-        projector += np.kron(np.linalg.inv(source_matrix).T, target_matrix)
+    if isinstance(source, GammaRepresentation):
+        # At Gamma the inverse representative acts by the inverse matrix.
+        inverses = (source.matrices[i] for i in source.context.inverse_indices)
+    else:
+        # A little-group inverse representative can differ by a Bloch phase.
+        inverses = (np.linalg.inv(matrix) for matrix in source.matrices)
+    for inverse, target_matrix in zip(inverses, target.matrices):
+        projector += np.kron(inverse.T, target_matrix)
     projector /= len(source.matrices)
     vectors = _image(projector, atol, rtol)
     maps = vectors.T.reshape((-1, source.dimension, target.dimension)).transpose(0, 2, 1)
