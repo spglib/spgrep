@@ -1,6 +1,7 @@
 # Apply irreps to a physical problem
 
-Choose a worked tutorial to construct symmetry-adapted bases or calculate spinor representations.
+Choose a worked tutorial to construct symmetry-adapted bases, predict a nonlinear response,
+or calculate spinor representations.
 
 !!! info "Before you start"
 
@@ -13,6 +14,8 @@ Choose a worked tutorial to construct symmetry-adapted bases or calculate spinor
 
 - [Construct symmetry-adapted tensors](symmetry_adapted_tensor.md) starts with cubic
   symmetry, decomposes a strain representation, and constructs invariant tensors.
+- [Predict a quadratic polarization](equivariant_polynomials.md) computes the vector
+  polynomials allowed by cubic symmetry and checks their response to a rotated field.
 - [Block-diagonalize a dynamical matrix](lattice_vibration.md) builds the displacement
   representation of a perovskite and projects a phonon dynamical matrix into irrep blocks.
 - [Calculate spinor representations](spin_representation.md) uses the point group
@@ -30,7 +33,9 @@ page. To run the tensor or spinor notebook, install the notebook and plotting to
 python -m pip install spgrep notebook matplotlib seaborn
 ```
 
-The phonon tutorial also needs Phonopy and the data file in the repository's
-`examples` directory. Its prerequisites describe the checkout and working directory.
+The polarization tutorial uses the `latex` extra to display its polynomial. Its first
+cell gives the installation command. The phonon tutorial also needs Phonopy and the
+data file in the repository's `examples` directory. Its prerequisites describe the
+checkout and working directory.
 To understand the projection used in the tutorials, read
 [symmetry-adapted bases](../formulation/projection.md).
