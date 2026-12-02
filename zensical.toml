@@ -16,6 +16,7 @@ nav = [
   { "Tutorials" = [
     "examples/examples.md",
     { "Construct symmetry-adapted tensors" = "examples/symmetry_adapted_tensor.md" },
+    { "Predict a quadratic polarization" = "examples/equivariant_polynomials.md" },
     { "Block-diagonalize a dynamical matrix" = "examples/lattice_vibration.md" },
     { "Calculate spinor representations" = "examples/spin_representation.md" },
   ] },

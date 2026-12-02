@@ -71,6 +71,7 @@ instance/
 # Generated documentation sources
 docs/index.md
 docs/references.md
+docs/examples/equivariant_polynomials.md
 docs/examples/lattice_vibration.md
 docs/examples/spin_representation.md
 docs/examples/symmetry_adapted_tensor.md
