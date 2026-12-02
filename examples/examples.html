@@ -306,6 +306,8 @@
       
         
       
+        
+      
     
     
     
@@ -456,6 +458,33 @@
     
   
   Construct symmetry-adapted tensors
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="./equivariant_polynomials.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Predict a quadratic polarization
 
     
   </span>
@@ -1745,7 +1774,8 @@
 
 
 <h1 id="apply-irreps-to-a-physical-problem">Apply irreps to a physical problem<a class="headerlink" href="#apply-irreps-to-a-physical-problem" title="Permanent link">&para;</a></h1>
-<p>Choose a worked tutorial to construct symmetry-adapted bases or calculate spinor representations.</p>
+<p>Choose a worked tutorial to construct symmetry-adapted bases, predict a nonlinear response,
+or calculate spinor representations.</p>
 <div class="admonition info">
 <p class="admonition-title">Before you start</p>
 <p>Complete the <a href="../quickstart.html">quickstart</a> and read the
@@ -1757,6 +1787,8 @@ physics and Python prerequisites. For function signatures, use the
 <ul>
 <li><a href="symmetry_adapted_tensor.html">Construct symmetry-adapted tensors</a> starts with cubic
   symmetry, decomposes a strain representation, and constructs invariant tensors.</li>
+<li><a href="equivariant_polynomials.html">Predict a quadratic polarization</a> computes the vector
+  polynomials allowed by cubic symmetry and checks their response to a rotated field.</li>
 <li><a href="lattice_vibration.html">Block-diagonalize a dynamical matrix</a> builds the displacement
   representation of a perovskite and projects a phonon dynamical matrix into irrep blocks.</li>
 <li><a href="spin_representation.html">Calculate spinor representations</a> uses the point group
@@ -1769,8 +1801,10 @@ example. The phonon and spinor tutorials can be read independently after the qui
 page. To run the tensor or spinor notebook, install the notebook and plotting tools:</p>
 <div class="language-shell highlight"><pre><span></span><code><span id="__span-0-1"><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>python<span class="w"> </span>-m<span class="w"> </span>pip<span class="w"> </span>install<span class="w"> </span>spgrep<span class="w"> </span>notebook<span class="w"> </span>matplotlib<span class="w"> </span>seaborn
 </span></code></pre></div>
-<p>The phonon tutorial also needs Phonopy and the data file in the repository's
-<code>examples</code> directory. Its prerequisites describe the checkout and working directory.
+<p>The polarization tutorial uses the <code>latex</code> extra to display its polynomial. Its first
+cell gives the installation command. The phonon tutorial also needs Phonopy and the
+data file in the repository's <code>examples</code> directory. Its prerequisites describe the
+checkout and working directory.
 To understand the projection used in the tutorials, read
 <a href="../formulation/projection.html">symmetry-adapted bases</a>.</p>
 
