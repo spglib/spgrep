@@ -1,24 +1,27 @@
 from __future__ import annotations
 
+from collections.abc import Sequence
 from itertools import product
 from warnings import warn
 
 import numpy as np
+from numpy.typing import NDArray
 
 from spgrep.utils import (
     NDArrayComplex,
+    NDArrayFloat,
     grassmann_distance,
 )
 
-from .representation import get_character
+from .representation import RepresentationMatrices, get_character
 
 
 def project_to_irrep(
-    representation: NDArrayComplex,
-    irrep: NDArrayComplex,
+    representation: RepresentationMatrices,
+    irrep: RepresentationMatrices,
     atol: float = 1e-6,  # A bit large tolerance setting to handle numerical noise in `representation`
     max_num_trials: int = 10,
-) -> list[NDArrayComplex]:
+) -> list[NDArrayComplex] | list[NDArrayFloat]:
     r"""Construct basis functions for ``irrep`` by linear combinations of basis functions of ``representation``.
 
     Parameters
@@ -55,7 +58,7 @@ def project_to_irrep(
 
     def _project_to_irrep(adjusted_atol):
         count = 0
-        basis: list[NDArrayComplex] = []
+        basis = []
         for n in range(dim):
             for j in range(dim_irrep):
                 # basis_nj[i, :] is the i-th basis vector forms given irrep (i = 0, ... dim_irrep-1)
@@ -153,13 +156,13 @@ def frobenius_schur_indicator(irrep: NDArrayComplex) -> int:
     return indicator
 
 
-def is_equivalent_irrep(character1: NDArrayComplex, character2: NDArrayComplex) -> bool:
+def is_equivalent_irrep(character1: NDArray[np.number], character2: NDArray[np.number]) -> bool:
     """Return true if two irreps are equivalent."""
     order = character1.shape[0]
     return bool(np.around(np.sum(np.conj(character1) * character2)) == order)
 
 
-def is_unique_irreps(irreps: list[NDArrayComplex]):
+def is_unique_irreps(irreps: Sequence[RepresentationMatrices]) -> bool:
     characters = [get_character(irrep) for irrep in irreps]
     for (i, ci), (j, cj) in product(enumerate(characters), repeat=2):
         if is_equivalent_irrep(ci, cj) != (i == j):

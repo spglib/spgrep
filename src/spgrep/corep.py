@@ -21,7 +21,7 @@ from spgrep.symmetry.group import (
     get_cayley_table,
     get_factor_system_from_little_group,
 )
-from spgrep.utils import NDArrayBool, NDArrayComplex, NDArrayFloat, NDArrayInt
+from spgrep.utils import NDArray3D, NDArrayBool, NDArrayComplex, NDArrayFloat, NDArrayInt
 
 
 def enumerate_spinor_small_corepresentations(
@@ -165,7 +165,9 @@ def get_corep_spinor_factor_system(
     order = len(rotations)
     unitary_rotations = np.zeros((order, 2, 2), dtype=np.complex128)
     anti_linear = np.zeros((order,), dtype=np.bool_)
-    cart_rotations = CrystalFrame.from_lattice(lattice).rotation_to_cartesian(rotations)
+    cart_rotations: NDArray3D[np.float64] = CrystalFrame.from_lattice(
+        lattice
+    ).rotation_to_cartesian(rotations)
     for i, (cart_rotation, time_reversal) in enumerate(zip(cart_rotations, time_reversals)):
         unitary_rotation = _spinor_rotation_from_cartesian(cart_rotation)
         if time_reversal == 1:
@@ -207,7 +209,7 @@ def enumerate_small_corepresentations(
     rtol: float = RTOL,
     atol: float = ATOL,
     max_num_random_generations: int = MAX_NUM_RANDOM_GENERATIONS,
-) -> tuple[list[NDArrayComplex], list[NDArrayBool]]:
+) -> tuple[list[NDArrayComplex], NDArrayBool]:
     order = len(little_rotations)
     if np.all(little_time_reversals == 0):
         # Type-I MSG
@@ -303,9 +305,11 @@ def _enumerate_small_corepresentations_with_factor_system(
         Frobenius-Schur indicators for each small representation
     """
     # Coset-decompose Type-II, -III, -IV MSG
-    (xsg_indices, _, a0_idx) = decompose_by_maximal_space_subgroup(  # type: ignore
+    decomposition = decompose_by_maximal_space_subgroup(
         little_rotations, little_translations, little_time_reversals
     )
+    assert decomposition is not None  # Type-I groups are handled by the caller.
+    xsg_indices, _, a0_idx = decomposition
     xsg_order = len(xsg_indices)
     xsg_indices_mapping = {}  # xsg_indices -> [0, xsg_order)
     for i, idx in enumerate(xsg_indices):

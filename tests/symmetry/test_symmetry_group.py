@@ -169,9 +169,9 @@ def test_get_little_group_of_pm_k_on_pm3m_lambda():
 
 def test_decompose_by_maximal_space_subgroup(P42mnm_type3):
     rotations, translations, time_reversals, _ = P42mnm_type3
-    (xsg_indices, time_reversal_indices, _) = decompose_by_maximal_space_subgroup(
-        rotations, translations, time_reversals
-    )
+    decomposition = decompose_by_maximal_space_subgroup(rotations, translations, time_reversals)
+    assert decomposition is not None
+    xsg_indices, time_reversal_indices, _ = decomposition
     assert len(xsg_indices) == 8
     assert len(time_reversal_indices) == 8
     assert sorted(xsg_indices + time_reversal_indices) == list(range(16))

@@ -135,13 +135,17 @@ def test_latex_vector_and_product_coordinates(cyclic_context):
     vector = GammaRepresentation.polar_vector(cyclic_context)
     scalar = GammaRepresentation.trivial(cyclic_context)
     column = scalar.sym(1).intertwiner_basis(vector)
-    amplitude = round(column.evaluate([1]).item(2))
+    coefficient = column.evaluate([1]).item(2)
+    assert isinstance(coefficient, float)
+    amplitude = round(coefficient)
     assert abs(amplitude) == 1
     assert column.to_latex(["t"]) == [sp.latex(sp.Matrix([0, 0, amplitude * sp.Symbol("t")]))]
     # Independent coordinates of the two factors, with the right index varying fastest.
     bilinear = (scalar @ scalar).intertwiner_basis(scalar)
+    coefficient = bilinear.evaluate([1], [1]).item()
+    assert isinstance(coefficient, float)
     assert bilinear.to_latex(["u", "v"]) == [
-        sp.latex(round(bilinear.evaluate([1], [1]).item()) * sp.Symbol("u") * sp.Symbol("v"))
+        sp.latex(round(coefficient) * sp.Symbol("u") * sp.Symbol("v"))
     ]
     odd = GammaRepresentation(cyclic_context, cyclic_context.rotations[:, :2, :2])
     assert odd.sym(1).intertwiner_basis(scalar).to_latex() == []
@@ -253,7 +257,7 @@ def test_constructor_and_scalar_contracts(cyclic_context):
         with pytest.raises(ValueError):
             rep.sym(degree)
     with pytest.raises(TypeError):
-        rep.sym(1.5)
+        rep.sym(1.5)  # ty: ignore[invalid-argument-type]
     for atol, rtol in ((0, 1e-7), (1e-8, -1), (np.nan, 0)):
         with pytest.raises(ValueError):
             rep.invariant_basis(atol=atol, rtol=rtol)

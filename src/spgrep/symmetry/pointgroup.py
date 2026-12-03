@@ -808,7 +808,7 @@ def get_pointgroup_chain_generators(prim_rotations: NDArrayInt) -> list[int]:
         Let $G_{0} := G$ and $G_{i} := G_{i-1} / \langle$ ``solvable_chain_generators[i]`` $\rangle$ (i = 0, 1, ...).
         Then, $G_{i}$ is normal subgroup of $G_{i-1}$ and factor group $G_{i-1}/G_{i}$ is Abelian.
     """
-    pointgroup = PointGroup(np.asarray(prim_rotations))
+    pointgroup = PointGroup(np.asarray(prim_rotations).tolist())
     tabulated = arithmetic_crystal_classes[pointgroup.arithmetic_number]
     tabulated_rotations = pg_dataset[tabulated.pg_symbol][tabulated.pg_index]
 
@@ -823,7 +823,7 @@ def get_pointgroup_chain_generators(prim_rotations: NDArrayInt) -> list[int]:
     ]
 
     # prim_rotations[mapping[i]], written in the conventional basis, is tabulated_rotations[i]
-    mapping = [conv_rotations.index(ri) for ri in tabulated_rotations]  # type: ignore
+    mapping = [conv_rotations.index(ri) for ri in tabulated_rotations]
 
     generators = get_generators(tabulated.pg_symbol, tabulated.pg_index)
     return [mapping[g] for g in generators]

@@ -2,9 +2,10 @@
 
 from __future__ import annotations
 
-from typing import Literal
+from typing import Literal, TypeAlias, overload
 
 import numpy as np
+from numpy.typing import ArrayLike
 
 from spgrep._constants import ATOL, MAX_NUM_RANDOM_GENERATIONS, RTOL
 from spgrep._moyo import search_symmetry
@@ -32,12 +33,12 @@ from spgrep.utils import NDArrayBool, NDArrayComplex, NDArrayFloat, NDArrayInt
 # Linear representation
 ################################################################################
 def get_spacegroup_irreps(
-    lattice: NDArrayFloat,
-    positions: NDArrayFloat,
-    numbers: NDArrayInt,
-    kpoint: NDArrayFloat,
+    lattice: ArrayLike,
+    positions: ArrayLike,
+    numbers: ArrayLike,
+    kpoint: ArrayLike,
     method: Literal["Neto", "random"] = "Neto",
-    reciprocal_lattice: NDArrayFloat | None = None,
+    reciprocal_lattice: ArrayLike | None = None,
     symprec: float = 1e-5,
     rtol: float = RTOL,
     atol: float = ATOL,
@@ -131,16 +132,42 @@ def get_spacegroup_irreps(
     return irreps, rotations, translations, mapping_little_group
 
 
+@overload
 def get_spacegroup_irreps_from_primitive_symmetry(
     rotations: NDArrayInt,
     translations: NDArrayFloat,
-    kpoint: NDArrayFloat,
+    kpoint: ArrayLike,
+    real: Literal[False] = False,
+    method: Literal["Neto", "random"] = "Neto",
+    rtol: float = RTOL,
+    atol: float = ATOL,
+    max_num_random_generations: int = MAX_NUM_RANDOM_GENERATIONS,
+) -> tuple[list[NDArrayComplex], NDArrayInt]: ...
+
+
+@overload
+def get_spacegroup_irreps_from_primitive_symmetry(
+    rotations: NDArrayInt,
+    translations: NDArrayFloat,
+    kpoint: ArrayLike,
+    real: Literal[True],
+    method: Literal["Neto", "random"] = "Neto",
+    rtol: float = RTOL,
+    atol: float = ATOL,
+    max_num_random_generations: int = MAX_NUM_RANDOM_GENERATIONS,
+) -> tuple[list[NDArrayFloat], NDArrayInt]: ...
+
+
+def get_spacegroup_irreps_from_primitive_symmetry(
+    rotations: NDArrayInt,
+    translations: NDArrayFloat,
+    kpoint: ArrayLike,
     real: bool = False,
     method: Literal["Neto", "random"] = "Neto",
     rtol: float = RTOL,
     atol: float = ATOL,
     max_num_random_generations: int = MAX_NUM_RANDOM_GENERATIONS,
-) -> tuple[list[NDArrayComplex], NDArrayInt] | tuple[list[NDArrayFloat], NDArrayInt]:
+) -> tuple[list[NDArrayComplex] | list[NDArrayFloat], NDArrayInt]:
     r"""Compute all irreducible representations of given space group up to unitary transformation.
 
     Note that ``rotations`` and ``translations`` should be specified in a primitive cell.
@@ -253,6 +280,28 @@ def get_spacegroup_irreps_from_primitive_symmetry(
     return irreps, mapping_little_group
 
 
+@overload
+def get_crystallographic_pointgroup_irreps_from_symmetry(
+    rotations: NDArrayInt,
+    real: Literal[False] = False,
+    method: Literal["Neto", "random"] = "Neto",
+    rtol: float = RTOL,
+    atol: float = ATOL,
+    max_num_random_generations: int = MAX_NUM_RANDOM_GENERATIONS,
+) -> list[NDArrayComplex]: ...
+
+
+@overload
+def get_crystallographic_pointgroup_irreps_from_symmetry(
+    rotations: NDArrayInt,
+    real: Literal[True],
+    method: Literal["Neto", "random"] = "Neto",
+    rtol: float = RTOL,
+    atol: float = ATOL,
+    max_num_random_generations: int = MAX_NUM_RANDOM_GENERATIONS,
+) -> list[NDArrayFloat]: ...
+
+
 def get_crystallographic_pointgroup_irreps_from_symmetry(
     rotations: NDArrayInt,
     real: bool = False,
@@ -260,7 +309,7 @@ def get_crystallographic_pointgroup_irreps_from_symmetry(
     rtol: float = RTOL,
     atol: float = ATOL,
     max_num_random_generations: int = MAX_NUM_RANDOM_GENERATIONS,
-) -> list[NDArrayComplex]:
+) -> list[NDArrayComplex] | list[NDArrayFloat]:
     """Compute all irreducible representations of given crystallographic point group up to unitary transformation.
 
     Assume matrix representation of given crystallographic point group is in "standard" setting shown in Table 3.2.3.3 of International Table for Crystallography Vol. A (2016).
@@ -310,7 +359,7 @@ def get_magnetic_spacegroup_coreps_from_primitive_symmetry(
     rtol: float = RTOL,
     atol: float = ATOL,
     max_num_random_generations: int = MAX_NUM_RANDOM_GENERATIONS,
-) -> tuple[list[NDArrayComplex], list[NDArrayBool], NDArrayInt]:
+) -> tuple[list[NDArrayComplex], NDArrayBool, NDArrayInt]:
     r"""Compute all irreducible co-representations of given magnetic space group up to unitary transformation.
 
     Note that ``rotations`` and ``translations`` should be specified in a primitive magnetic cell.
@@ -381,38 +430,76 @@ def get_magnetic_spacegroup_coreps_from_primitive_symmetry(
 ################################################################################
 # Spin representation
 ################################################################################
+_SpaceGroupSpinorIrreps: TypeAlias = tuple[
+    list[NDArrayComplex], NDArrayComplex, NDArrayComplex, NDArrayInt, NDArrayFloat, NDArrayInt
+]
+_SpaceGroupSpinorCoreps: TypeAlias = tuple[
+    list[NDArrayComplex],
+    NDArrayComplex,
+    NDArrayComplex,
+    NDArrayBool,
+    NDArrayInt,
+    NDArrayFloat,
+    NDArrayInt,
+    NDArrayInt,
+]
+_PrimitiveSpinorIrreps: TypeAlias = tuple[
+    list[NDArrayComplex], NDArrayComplex, NDArrayComplex, NDArrayInt
+]
+_PrimitiveSpinorCoreps: TypeAlias = tuple[
+    list[NDArrayComplex], list[int], NDArrayComplex, NDArrayComplex, NDArrayBool, NDArrayInt
+]
+_PointGroupSpinorIrreps: TypeAlias = tuple[list[NDArrayComplex], NDArrayComplex, NDArrayComplex]
+_PointGroupSpinorCoreps: TypeAlias = tuple[
+    list[NDArrayComplex], list[int], NDArrayComplex, NDArrayComplex, NDArrayBool
+]
+
+
+@overload
 def get_spacegroup_spinor_irreps(
     lattice: NDArrayFloat,
-    positions: NDArrayFloat,
-    numbers: NDArrayInt,
-    magmoms: NDArrayFloat | None = None,
-    kpoint: NDArrayFloat | None = None,
+    positions: ArrayLike,
+    numbers: ArrayLike,
+    magmoms: None = None,
+    kpoint: ArrayLike | None = None,
     method: Literal["Neto", "random"] = "Neto",
     reciprocal_lattice: NDArrayFloat | None = None,
     symprec: float = 1e-5,
     rtol: float = RTOL,
     atol: float = ATOL,
     max_num_random_generations: int = MAX_NUM_RANDOM_GENERATIONS,
-) -> (
-    tuple[
-        list[NDArrayComplex],
-        NDArrayComplex,
-        NDArrayComplex,
-        NDArrayInt,
-        NDArrayFloat,
-        NDArrayInt,
-    ]
-    | tuple[
-        list[NDArrayComplex],
-        NDArrayComplex,
-        NDArrayComplex,
-        NDArrayBool,
-        NDArrayInt,
-        NDArrayFloat,
-        NDArrayInt,
-        NDArrayInt,
-    ]
-):
+) -> _SpaceGroupSpinorIrreps: ...
+
+
+@overload
+def get_spacegroup_spinor_irreps(
+    lattice: NDArrayFloat,
+    positions: ArrayLike,
+    numbers: ArrayLike,
+    magmoms: NDArrayFloat,
+    kpoint: ArrayLike | None = None,
+    method: Literal["Neto", "random"] = "Neto",
+    reciprocal_lattice: NDArrayFloat | None = None,
+    symprec: float = 1e-5,
+    rtol: float = RTOL,
+    atol: float = ATOL,
+    max_num_random_generations: int = MAX_NUM_RANDOM_GENERATIONS,
+) -> _SpaceGroupSpinorCoreps: ...
+
+
+def get_spacegroup_spinor_irreps(
+    lattice: NDArrayFloat,
+    positions: ArrayLike,
+    numbers: ArrayLike,
+    magmoms: NDArrayFloat | None = None,
+    kpoint: ArrayLike | None = None,
+    method: Literal["Neto", "random"] = "Neto",
+    reciprocal_lattice: NDArrayFloat | None = None,
+    symprec: float = 1e-5,
+    rtol: float = RTOL,
+    atol: float = ATOL,
+    max_num_random_generations: int = MAX_NUM_RANDOM_GENERATIONS,
+) -> _SpaceGroupSpinorIrreps | _SpaceGroupSpinorCoreps:
     r"""Compute all irreducible representations $\mathbf{\Gamma}^{\mathbf{k}\alpha}$ of space group of given structure up to unitary transformation for spinor.
 
     Each irrep $\mathbf{\Gamma}^{\mathbf{k}\alpha}$ satisfies
@@ -500,14 +587,14 @@ def get_spacegroup_spinor_irreps(
         prim_rotations, prim_translations, time_reversals
     )
 
-    if magmoms is None:
+    if time_reversals is None:
         # mapping_prim_little_group: [0..prim_little_group_order) -> [0..order)
         (
             prim_irreps,
             little_spinor_factor_system,
             little_unitary_rotations,
             mapping_prim_little_group,
-        ) = get_spacegroup_spinor_irreps_from_primitive_symmetry(  # type: ignore
+        ) = get_spacegroup_spinor_irreps_from_primitive_symmetry(
             lattice=prim_lattice,
             rotations=uniq_prim_rotations,
             translations=uniq_prim_translations,
@@ -527,7 +614,7 @@ def get_spacegroup_spinor_irreps(
             little_unitary_rotations,
             little_anti_linear,
             mapping_prim_little_group,
-        ) = get_spacegroup_spinor_irreps_from_primitive_symmetry(  # type: ignore
+        ) = get_spacegroup_spinor_irreps_from_primitive_symmetry(
             lattice=prim_lattice,
             rotations=uniq_prim_rotations,
             translations=uniq_prim_translations,
@@ -549,7 +636,7 @@ def get_spacegroup_spinor_irreps(
         mapping_prim_little_group,
     )
 
-    if magmoms is None:
+    if time_reversals is None:
         return (
             irreps,
             little_spinor_factor_system,
@@ -571,6 +658,34 @@ def get_spacegroup_spinor_irreps(
         )
 
 
+@overload
+def get_spacegroup_spinor_irreps_from_primitive_symmetry(
+    lattice: NDArrayFloat,
+    rotations: NDArrayInt,
+    translations: NDArrayFloat,
+    time_reversals: None = None,
+    kpoint: NDArrayFloat | None = None,
+    method: Literal["Neto", "random"] = "Neto",
+    rtol: float = RTOL,
+    atol: float = ATOL,
+    max_num_random_generations: int = MAX_NUM_RANDOM_GENERATIONS,
+) -> _PrimitiveSpinorIrreps: ...
+
+
+@overload
+def get_spacegroup_spinor_irreps_from_primitive_symmetry(
+    lattice: NDArrayFloat,
+    rotations: NDArrayInt,
+    translations: NDArrayFloat,
+    time_reversals: NDArrayInt,
+    kpoint: NDArrayFloat | None = None,
+    method: Literal["Neto", "random"] = "Neto",
+    rtol: float = RTOL,
+    atol: float = ATOL,
+    max_num_random_generations: int = MAX_NUM_RANDOM_GENERATIONS,
+) -> _PrimitiveSpinorCoreps: ...
+
+
 def get_spacegroup_spinor_irreps_from_primitive_symmetry(
     lattice: NDArrayFloat,
     rotations: NDArrayInt,
@@ -581,12 +696,7 @@ def get_spacegroup_spinor_irreps_from_primitive_symmetry(
     rtol: float = RTOL,
     atol: float = ATOL,
     max_num_random_generations: int = MAX_NUM_RANDOM_GENERATIONS,
-) -> (
-    tuple[list[NDArrayComplex], NDArrayComplex, NDArrayComplex, NDArrayInt]
-    | tuple[
-        list[NDArrayComplex], list[int], NDArrayComplex, NDArrayComplex, NDArrayBool, NDArrayInt
-    ]
-):
+) -> _PrimitiveSpinorIrreps | _PrimitiveSpinorCoreps:
     r"""Compute all irreducible representations $\mathbf{\Gamma}^{\mathbf{k}\alpha}$ of given space group up to unitary transformation for spinor.
 
     Each irrep $\mathbf{\Gamma}^{\mathbf{k}\alpha}$ satisfies
@@ -709,6 +819,30 @@ def get_spacegroup_spinor_irreps_from_primitive_symmetry(
         )
 
 
+@overload
+def get_crystallographic_pointgroup_spinor_irreps_from_symmetry(
+    lattice: NDArrayFloat,
+    rotations: NDArrayInt,
+    time_reversals: None = None,
+    method: Literal["Neto", "random"] = "Neto",
+    rtol: float = RTOL,
+    atol: float = ATOL,
+    max_num_random_generations: int = MAX_NUM_RANDOM_GENERATIONS,
+) -> _PointGroupSpinorIrreps: ...
+
+
+@overload
+def get_crystallographic_pointgroup_spinor_irreps_from_symmetry(
+    lattice: NDArrayFloat,
+    rotations: NDArrayInt,
+    time_reversals: NDArrayInt,
+    method: Literal["Neto", "random"] = "Neto",
+    rtol: float = RTOL,
+    atol: float = ATOL,
+    max_num_random_generations: int = MAX_NUM_RANDOM_GENERATIONS,
+) -> _PointGroupSpinorCoreps: ...
+
+
 def get_crystallographic_pointgroup_spinor_irreps_from_symmetry(
     lattice: NDArrayFloat,
     rotations: NDArrayInt,
@@ -717,10 +851,7 @@ def get_crystallographic_pointgroup_spinor_irreps_from_symmetry(
     rtol: float = RTOL,
     atol: float = ATOL,
     max_num_random_generations: int = MAX_NUM_RANDOM_GENERATIONS,
-) -> (
-    tuple[list[NDArrayComplex], NDArrayComplex, NDArrayComplex]
-    | tuple[list[NDArrayComplex], list[int], NDArrayComplex, NDArrayComplex, NDArrayBool]
-):
+) -> _PointGroupSpinorIrreps | _PointGroupSpinorCoreps:
     r"""Compute all irreducible representations $\mathbf{D}^{\alpha}$ of given crystallographic point group up to unitary transformation for spinor.
 
     Each irrep $\mathbf{D}^{\alpha}$ satisfies

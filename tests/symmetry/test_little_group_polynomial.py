@@ -60,7 +60,7 @@ def test_fractional_translation_selection_keeps_original_domain(glide):
     with pytest.raises(ValueError, match="domain"):
         cubic.intertwiner_basis(full)
     with pytest.raises(TypeError, match="little-group target"):
-        cubic.intertwiner_basis(GammaRepresentation.trivial(glide))
+        cubic.intertwiner_basis(GammaRepresentation.trivial(glide))  # ty: ignore[invalid-argument-type]
     with pytest.raises(ValueError, match="atol"):
         rep.intertwiner_basis(scalar, atol=-1)
 

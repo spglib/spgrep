@@ -63,7 +63,7 @@ def test_pointgroup_chain_generators(to_another_basis):
     found = set()
     for number in range(1, 231):
         rotations = _primitive_point_group(number)
-        found.add(moyopy.PointGroup(rotations).arithmetic_number)
+        found.add(moyopy.PointGroup(rotations.tolist()).arithmetic_number)
 
         inverse = np.rint(np.linalg.inv(to_another_basis)).astype(int)
         rotations = inverse @ rotations @ to_another_basis

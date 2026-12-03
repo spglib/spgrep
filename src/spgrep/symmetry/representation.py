@@ -7,8 +7,11 @@ from itertools import product
 import numpy as np
 
 from spgrep._constants import RTOL
+from spgrep.rep.representation import RepresentationMatrices
 from spgrep.symmetry.group import get_cayley_table
 from spgrep.utils import (
+    NDArray2D,
+    NDArray3D,
     NDArrayComplex,
     NDArrayFloat,
     NDArrayInt,
@@ -66,10 +69,10 @@ def get_projective_regular_representation(
 
 
 def check_spacegroup_representation(
-    little_rotations: NDArrayInt,
-    little_translations: NDArrayFloat,
+    little_rotations: NDArray3D[np.int_],
+    little_translations: NDArray2D[np.float64],
     kpoint: NDArrayFloat,
-    rep: NDArrayComplex,
+    rep: RepresentationMatrices,
     spinor_factor_system: NDArrayComplex | None = None,
     rtol: float = RTOL,
 ) -> bool:

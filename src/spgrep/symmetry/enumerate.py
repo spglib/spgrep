@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from typing import Literal
+from typing import Literal, overload
 from warnings import warn
 
 import numpy as np
@@ -19,6 +19,32 @@ from .group import (
 from .pir import _make_physically_irreps_from_complex
 from .pointgroup import get_pointgroup_chain_generators
 from .representation import get_projective_regular_representation
+
+
+@overload
+def enumerate_small_representations(
+    little_rotations: NDArrayInt,
+    little_translations: NDArrayFloat,
+    kpoint: NDArrayFloat,
+    real: Literal[False] = False,
+    method: Literal["Neto", "random"] = "Neto",
+    rtol: float = RTOL,
+    atol: float = ATOL,
+    max_num_random_generations: int = MAX_NUM_RANDOM_GENERATIONS,
+) -> tuple[list[NDArrayComplex], list[int]]: ...
+
+
+@overload
+def enumerate_small_representations(
+    little_rotations: NDArrayInt,
+    little_translations: NDArrayFloat,
+    kpoint: NDArrayFloat,
+    real: Literal[True],
+    method: Literal["Neto", "random"] = "Neto",
+    rtol: float = RTOL,
+    atol: float = ATOL,
+    max_num_random_generations: int = MAX_NUM_RANDOM_GENERATIONS,
+) -> tuple[list[NDArrayFloat], list[int]]: ...
 
 
 def enumerate_small_representations(
@@ -103,6 +129,42 @@ def enumerate_small_representations(
         atol=atol,
         max_num_random_generations=max_num_random_generations,
     )
+
+
+@overload
+def enumerate_unitary_irreps(
+    rotations: NDArrayInt,
+    factor_system: NDArrayComplex | None = None,
+    real: Literal[False] = False,
+    method: Literal["Neto", "random"] = "Neto",
+    rtol: float = RTOL,
+    atol: float = ATOL,
+    max_num_random_generations: int = MAX_NUM_RANDOM_GENERATIONS,
+) -> tuple[list[NDArrayComplex], list[int]]: ...
+
+
+@overload
+def enumerate_unitary_irreps(
+    rotations: NDArrayInt,
+    factor_system: NDArrayComplex | None,
+    real: Literal[True],
+    method: Literal["Neto", "random"] = "Neto",
+    rtol: float = RTOL,
+    atol: float = ATOL,
+    max_num_random_generations: int = MAX_NUM_RANDOM_GENERATIONS,
+) -> tuple[list[NDArrayFloat], list[int]]: ...
+
+
+@overload
+def enumerate_unitary_irreps(
+    rotations: NDArrayInt,
+    *,
+    real: Literal[True],
+    method: Literal["Neto", "random"] = "Neto",
+    rtol: float = RTOL,
+    atol: float = ATOL,
+    max_num_random_generations: int = MAX_NUM_RANDOM_GENERATIONS,
+) -> tuple[list[NDArrayFloat], list[int]]: ...
 
 
 def enumerate_unitary_irreps(
@@ -314,7 +376,7 @@ def enumerate_unitary_irreps_from_solvable_group_chain(
 
         # Unique irreps so far
         irreps.clear()
-        sub_characters = []  # type: ignore
+        sub_characters = []
         for sub_irrep in next_sub_irreps:
             # Skip duplicated irrep
             character = get_character(sub_irrep)

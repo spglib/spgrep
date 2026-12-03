@@ -2,16 +2,20 @@
 
 from __future__ import annotations
 
+from typing import TypeAlias
 from warnings import warn
 
 import numpy as np
 
 from spgrep._constants import ATOL, MAX_NUM_RANDOM_GENERATIONS, RTOL
 from spgrep.utils import (
+    NDArray3D,
     NDArrayComplex,
     NDArrayFloat,
     NDArrayInt,
 )
+
+RepresentationMatrices: TypeAlias = NDArray3D[np.integer | np.float64 | np.complex128]
 
 
 def get_intertwiner(
@@ -59,7 +63,7 @@ def get_intertwiner(
     return np.zeros((dim, dim), dtype=np.complex128)
 
 
-def get_character(representation: NDArrayComplex) -> NDArrayComplex:
+def get_character(representation: RepresentationMatrices) -> NDArrayComplex:
     """Calculate character of representation.
 
     Parameters
@@ -74,7 +78,7 @@ def get_character(representation: NDArrayComplex) -> NDArrayComplex:
     return character
 
 
-def is_unitary(representation: NDArrayComplex) -> bool:
+def is_unitary(representation: RepresentationMatrices) -> bool:
     """Return true if given representation is unitary."""
     dim = representation.shape[1]
     for matrix in representation:
@@ -84,7 +88,7 @@ def is_unitary(representation: NDArrayComplex) -> bool:
 
 
 def is_representation(
-    rep: NDArrayComplex,
+    rep: RepresentationMatrices,
     table: NDArrayInt,
     factor_system: NDArrayComplex | None = None,
     rtol: float = RTOL,

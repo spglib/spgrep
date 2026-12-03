@@ -2,12 +2,12 @@
 
 from __future__ import annotations
 
-from typing import Literal
+from typing import Literal, TypeAlias, cast
 
 import numpy as np
 from moyopy import HallSymbolEntry
 
-from spgrep.utils import NDArrayFloat, NDArrayInt, ndarray2d_to_integer_tuple
+from spgrep.utils import NDArray3D, NDArrayFloat, NDArrayInt, ndarray2d_to_integer_tuple
 
 
 def transform_symmetry_and_kpoint(
@@ -54,7 +54,7 @@ def transform_symmetry_and_kpoint(
 
 
 def unique_primitive_symmetry(
-    rotations: NDArrayInt,
+    rotations: NDArray3D[np.int_],
     translations: NDArrayFloat,
     time_reversals: NDArrayInt | None = None,
 ) -> tuple[NDArrayInt, NDArrayFloat, list[int]]:
@@ -79,7 +79,7 @@ def unique_primitive_symmetry(
     if time_reversals is None:
         time_reversals = np.zeros(len(rotations), dtype=int)
 
-    keys: list[tuple[tuple[tuple[int]], int]] = []
+    keys: list[tuple[tuple[tuple[int, ...], ...], int]] = []
     unique_rotations = []
     unique_translations = []
     mapping_to_primitive_symmetry = [-1 for _ in range(len(rotations))]
@@ -165,13 +165,14 @@ def get_primitive_transformation_matrix(hall_number: int) -> NDArrayFloat:
     raise ValueError("Unreachable!")
 
 
-def get_crystal_system(
-    hall_number: int,
-) -> Literal[
+_CrystalSystem: TypeAlias = Literal[
     "triclinic", "monoclinic", "orthorhombic", "tetragonal", "trigonal", "hexagonal", "cubic"
-]:
+]
+
+
+def get_crystal_system(hall_number: int) -> _CrystalSystem:
     """Return crystal system from Hall number."""
-    crystal_system_range = {
+    crystal_system_range: dict[_CrystalSystem, list[int]] = {
         "triclinic": [1, 2],
         "monoclinic": [3, 107],
         "orthorhombic": [108, 348],
@@ -183,15 +184,15 @@ def get_crystal_system(
 
     for csystem, (lb, ub) in crystal_system_range.items():
         if lb <= hall_number <= ub:
-            return csystem  # type: ignore
+            return csystem
 
     raise ValueError(f"Unknown Hall number: {hall_number}")
 
 
-def get_centering(hall_symbol: str) -> Literal["P", "A", "C", "I", "R", "F"]:
+_Centering: TypeAlias = Literal["P", "A", "B", "C", "I", "R", "F"]
+
+
+def get_centering(hall_symbol: str) -> _Centering:
     """Return centering symbol from Hall symbol."""
-    if hall_symbol[0] == "-":
-        # e.g. "-P 2c 2b"
-        return hall_symbol[1]  # type: ignore
-    else:
-        return hall_symbol[0]  # type: ignore
+    # The lattice symbol follows the optional inversion sign, e.g. "-P 2c 2b".
+    return cast(_Centering, hall_symbol[1] if hall_symbol[0] == "-" else hall_symbol[0])

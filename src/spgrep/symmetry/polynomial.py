@@ -7,16 +7,18 @@ from dataclasses import dataclass, field
 from itertools import combinations_with_replacement
 from math import factorial, prod, sqrt
 from operator import index
-from typing import Literal, TypeAlias
+from typing import Generic, Literal, TypeAlias, cast
 
 import numpy as np
-from numpy.typing import ArrayLike
+from numpy.typing import ArrayLike, NDArray
+from typing_extensions import TypeVar
 
 from spgrep.rep.representation import get_direct_product
 from spgrep.symmetry.context import SpaceGroupContext, WaveVector, _readonly
-from spgrep.utils import NDArrayComplex, NDArrayFloat, NDArrayInt
+from spgrep.utils import NDArray3D, NDArrayComplex, NDArrayFloat, NDArrayInt
 
 Matrix: TypeAlias = NDArrayFloat | NDArrayComplex
+_ScalarT = TypeVar("_ScalarT", np.float64, np.complex128)
 Coordinates: TypeAlias = Literal[
     "abstract", "cartesian", "direct_fractional", "reciprocal_fractional"
 ]
@@ -117,7 +119,7 @@ class SymmetricPowerBasis:
             raise ValueError("components must be a finite vector in the base coordinates.")
         return self.scales * np.prod(x[None, :] ** np.array(self.exponents), axis=1)
 
-    def _action(self, matrix: Matrix) -> Matrix:
+    def _action(self, matrix: NDArray[_ScalarT]) -> NDArray[_ScalarT]:
         action = np.ones((1, 1), dtype=matrix.dtype)
         for previous, current in zip(self._words[:-1], self._words[1:]):
             previous_indices = {word: i for i, word in enumerate(previous)}
@@ -128,8 +130,10 @@ class SymmetricPowerBasis:
             action = np.zeros((len(current), len(current)), dtype=matrix.dtype)
             for a in range(self.base.dimension):
                 raised = [current_indices[tuple(sorted((*word, a)))] for word in previous]
-                action[raised] += columns * matrix[a, last][None, :]
-        return action * self.scales[None, :] / self.scales[:, None]
+                action[raised] += np.multiply(
+                    columns, matrix[a, last][None, :], dtype=matrix.dtype
+                )
+        return np.divide(action * self.scales[None, :], self.scales[:, None], dtype=matrix.dtype)
 
 
 @dataclass(frozen=True, eq=False)
@@ -158,10 +162,12 @@ class TensorProductBasis:
 
 
 Basis: TypeAlias = CoordinateBasis | SymmetricPowerBasis | TensorProductBasis
+_BasisT_co = TypeVar("_BasisT_co", bound=Basis, covariant=True, default=Basis)
+_NewBasisT = TypeVar("_NewBasisT", bound=Basis)
 
 
 @dataclass(frozen=True, eq=False, init=False)
-class GammaRepresentation:
+class GammaRepresentation(Generic[_BasisT_co]):
     """A representation whose primitive lattice translations act as the identity.
 
     Matrix index ``i`` refers to ``context`` representative ``i``. Construction
@@ -173,17 +179,19 @@ class GammaRepresentation:
     context: SpaceGroupContext
     """Ordered primitive space-group context shared by compatible representations."""
 
-    matrices: Matrix
+    matrices: NDArray3D[np.float64] | NDArray3D[np.complex128]
     """Immutable real or complex action matrices of shape ``(context.order, dimension, dimension)``.
 
     Matrix ``i`` acts on coordinate columns in ``basis`` and corresponds to context
     representative ``i``. Primitive lattice translations act trivially.
     """
 
-    basis: Basis
+    basis: _BasisT_co
     """Coordinate layout and normalization used by the action matrices."""
 
-    def __init__(self, context: SpaceGroupContext, matrices: ArrayLike) -> None:
+    def __init__(
+        self: GammaRepresentation[CoordinateBasis], context: SpaceGroupContext, matrices: ArrayLike
+    ) -> None:
         array = np.asarray(matrices, dtype=complex if np.iscomplexobj(matrices) else float)
         if (
             array.ndim != 3
@@ -211,9 +219,9 @@ class GammaRepresentation:
         cls,
         context: SpaceGroupContext,
         matrices: Matrix,
-        basis: Basis,
-    ) -> GammaRepresentation:
-        result = object.__new__(cls)
+        basis: _NewBasisT,
+    ) -> GammaRepresentation[_NewBasisT]:
+        result = cast(GammaRepresentation[_NewBasisT], object.__new__(cls))
         object.__setattr__(result, "context", context)
         object.__setattr__(result, "matrices", _readonly(matrices))
         object.__setattr__(result, "basis", basis)
@@ -225,7 +233,7 @@ class GammaRepresentation:
         context: SpaceGroupContext,
         *,
         coordinates: Literal["fractional", "cartesian"] = "cartesian",
-    ) -> GammaRepresentation:
+    ) -> GammaRepresentation[CoordinateBasis]:
         """Create the polar-vector action in direct fractional or Cartesian coordinates."""
         if coordinates == "fractional":
             matrices = context.rotations.astype(float)
@@ -243,7 +251,7 @@ class GammaRepresentation:
         context: SpaceGroupContext,
         *,
         coordinates: Literal["fractional", "cartesian"] = "fractional",
-    ) -> GammaRepresentation:
+    ) -> GammaRepresentation[CoordinateBasis]:
         """Create a reciprocal-vector variable with trivial translation action.
 
         This is not a Bloch wave-vector label. Fractional components transform by
@@ -259,7 +267,7 @@ class GammaRepresentation:
     @classmethod
     def trivial(
         cls, context: SpaceGroupContext, *, scalar: Literal["real", "complex"] = "real"
-    ) -> GammaRepresentation:
+    ) -> GammaRepresentation[CoordinateBasis]:
         """Create a scalar output on the same ordered context."""
         if scalar not in ("real", "complex"):
             raise ValueError("scalar must be 'real' or 'complex'.")
@@ -274,11 +282,11 @@ class GammaRepresentation:
         """Dimension of the representation space."""
         return self.basis.dimension
 
-    def complexify(self) -> GammaRepresentation:
+    def complexify(self) -> GammaRepresentation[_BasisT_co]:
         """Explicitly extend real scalars to complex scalars without changing the basis."""
         return self._from_validated(self.context, self.matrices.astype(complex), self.basis)
 
-    def sym(self, degree: int) -> GammaRepresentation:
+    def sym(self, degree: int) -> GammaRepresentation[SymmetricPowerBasis]:
         """Construct a symmetric power directly in compressed coordinates."""
         basis = SymmetricPowerBasis(self.basis, degree)
         matrices = np.array([basis._action(matrix) for matrix in self.matrices])
@@ -293,7 +301,7 @@ class GammaRepresentation:
         """
         return GammaSubrepresentation(self, embedding)
 
-    def __matmul__(self, other: GammaRepresentation) -> GammaRepresentation:
+    def __matmul__(self, other: GammaRepresentation) -> GammaRepresentation[TensorProductBasis]:
         """Return the tensor product on the same ordered Gamma domain and scalar field."""
         if not isinstance(other, GammaRepresentation):
             return NotImplemented
@@ -571,7 +579,7 @@ def _validate_tolerances(atol: float, rtol: float) -> None:
         raise ValueError("atol must be positive and rtol nonnegative, both finite.")
 
 
-def _image(projector: Matrix, atol: float, rtol: float) -> Matrix:
+def _image(projector: NDArray[np.float64 | np.complex128], atol: float, rtol: float) -> Matrix:
     _validate_tolerances(atol, rtol)
     columns, singular_values, _ = np.linalg.svd(projector, full_matrices=False)
     rank = int(np.count_nonzero(singular_values > atol + rtol * singular_values[0]))

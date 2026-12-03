@@ -76,7 +76,7 @@ if __name__ == "__main__":
     )
     numbers = [0, 0, 0, 1, 2]
 
-    qpoint = [0.5, 0, 0]  # X point (with primitive cell)
+    qpoint = np.array([0.5, 0, 0])  # X point (with primitive cell)
     irreps, rotations, translations, mapping_little_group = get_spacegroup_irreps(
         lattice, positions, numbers, qpoint
     )
@@ -102,5 +102,7 @@ if __name__ == "__main__":
     path = Path(__file__).resolve().parent / "phonopy_mp-2998.yaml.xz"
     ph = phonopy.load(path)
 
-    ph.dynamical_matrix.run(qpoint)
-    dynamical_matrix = ph.dynamical_matrix.dynamical_matrix
+    dm = ph.dynamical_matrix
+    assert dm is not None
+    dm.run(qpoint)
+    dynamical_matrix = dm.dynamical_matrix
