@@ -2,9 +2,12 @@
 
 from __future__ import annotations
 
+from collections.abc import Sequence
 from itertools import permutations, product
+from typing import TypeVar
 
 import numpy as np
+from numpy.typing import NDArray
 
 from spgrep._constants import ATOL
 from spgrep.rep.irreps import is_equivalent_irrep, project_to_irrep
@@ -20,7 +23,7 @@ def get_symmetry_adapted_tensors(
     rank: int,
     real: bool = False,
     atol: float = ATOL,
-) -> list[NDArrayComplex] | list[NDArrayFloat]:
+) -> list[NDArray[np.float64 | np.complex128]]:
     """Calculate symmetry-adapted tensors with rank=``rank``.
 
     Parameters
@@ -72,7 +75,7 @@ def get_symmetry_adapted_tensors(
 
     # Take invariant tensors
     identity_character = np.ones((order,))
-    tensors = []
+    tensors: list[NDArray[np.float64 | np.complex128]] = []
     for basis, irrep in all_tensor_basis:
         if irrep.shape[1] > 1:
             continue
@@ -83,17 +86,20 @@ def get_symmetry_adapted_tensors(
     return tensors
 
 
+_Scalar = TypeVar("_Scalar", bound=np.float64 | np.complex128)
+
+
 def apply_intrinsic_symmetry(
-    tensors: list[NDArrayComplex] | list[NDArrayFloat],
+    tensors: Sequence[NDArray[_Scalar]],
     atol: float = 1e-6,  # A bit large tolerance setting to handle numerical noise
-) -> list[NDArrayComplex] | list[NDArrayFloat]:
+) -> list[NDArray[_Scalar]]:
     """Apply symmetric group on tensors.
 
     Note
     ----
     Current implementation may return wrong number of symmetrized tensors for higher rank...
     """
-    list_sym_basis = []  # type: ignore
+    list_sym_basis: list[NDArray[_Scalar]] = []
     for coeff in tensors:
         rank = len(coeff.shape)
         perms = list(permutations(range(rank)))
@@ -101,7 +107,7 @@ def apply_intrinsic_symmetry(
         sym_tensor = np.zeros_like(coeff)
         coeff = coeff / np.linalg.norm(coeff)
         for perm in perms:
-            sym_tensor += np.transpose(coeff, axes=perm)
+            np.add(sym_tensor, np.transpose(coeff, axes=perm), out=sym_tensor)
         if np.allclose(sym_tensor, 0, atol=atol):
             continue
         sym_tensor /= np.linalg.norm(sym_tensor)

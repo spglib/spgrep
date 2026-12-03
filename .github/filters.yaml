@@ -1,4 +1,7 @@
 python:
+  - 'benchmarks/**/*.py'
+  - 'examples/**/*.py'
+  - 'scripts/**/*.py'
   - 'src/spgrep/**'
   - 'tests/**'
   - 'pyproject.toml'

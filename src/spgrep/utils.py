@@ -2,11 +2,15 @@
 
 from __future__ import annotations
 
-from typing import Any, Literal, TypeAlias
+from typing import Literal, TypeAlias, TypeVar
 
 import numpy as np
 from moyopy import HallSymbolEntry, Setting, operations_from_number
 from numpy.typing import NDArray
+
+_Scalar = TypeVar("_Scalar", bound=np.generic)
+NDArray2D: TypeAlias = np.ndarray[tuple[int, int], np.dtype[_Scalar]]
+NDArray3D: TypeAlias = np.ndarray[tuple[int, int, int], np.dtype[_Scalar]]
 
 NDArrayBool: TypeAlias = NDArray[np.bool_]
 NDArrayInt: TypeAlias = NDArray[np.int_]
@@ -20,11 +24,12 @@ def is_integer_array(array: NDArrayFloat, rtol: float = 1e-5, atol: float = 1e-8
     return np.allclose(array_int, array, rtol=rtol, atol=atol)
 
 
-def ndarray2d_to_integer_tuple(array: NDArrayFloat) -> tuple[tuple[Any]]:
+def ndarray2d_to_integer_tuple(
+    array: NDArray2D[np.integer | np.floating],
+) -> tuple[tuple[int, ...], ...]:
     """Convert two-dimensional array to tuple of tuple."""
     array_int = np.around(array).astype(int)
-    array_t = tuple(map(tuple, array_int.tolist()))
-    return array_t  # type: ignore
+    return tuple(map(tuple, array_int.tolist()))
 
 
 def get_symmetry_from_hall_number(hall_number: int) -> tuple[NDArrayInt, NDArrayFloat]:
@@ -53,7 +58,7 @@ def is_prime(n: int) -> bool:
     return True
 
 
-def nroot(z: np.complex128, n: int) -> np.complex128:
+def nroot(z: complex | np.complex128, n: int) -> np.complex128:
     """Return `n`-th power root of `z` with the minimum angle."""
     root = z ** (1 / n)
     r = np.absolute(root)
@@ -63,8 +68,8 @@ def nroot(z: np.complex128, n: int) -> np.complex128:
 
 
 def grassmann_distance(
-    basis1: NDArrayComplex,
-    basis2: NDArrayComplex,
+    basis1: NDArray[np.float64 | np.complex128],
+    basis2: NDArray[np.float64 | np.complex128],
     ord: Literal["min", "projection"] = "min",
     skip_orthonormalization: bool = False,
 ) -> float:

@@ -32,7 +32,7 @@ dependencies = [
   "hsnf>=0.3.16",
   "moyopy>=0.22",
   "numpy>=1.20.1",
-  "typing-extensions",
+  "typing-extensions>=4.4",
 ]
 optional-dependencies.dev = [
   "ipykernel",
@@ -44,6 +44,7 @@ optional-dependencies.dev = [
   "prek",
   "seaborn",
   "snakeviz",
+  "ty~=1.0",
 ]
 optional-dependencies.docs = [
   "mkdocstrings-python>=2",
@@ -67,9 +68,10 @@ urls.homepage = "https://github.com/spglib/spgrep"
 
 [tool.uv]
 exclude-newer = "1 week"
-# Override the cutoff for security patches that are newer than the window above.
+# Package-specific cutoffs for releases newer than the window above.
 # CVE-2026-40171 (GHSA-rch3-82jr-f9w9): jupyterlab >= 4.5.7, notebook >= 7.5.6.
-exclude-newer-package = { jupyterlab = "2026-05-02T00:00:00Z", notebook = "2026-05-02T00:00:00Z" }
+# ty 1.0.0 is inside the one-week window.
+exclude-newer-package = { ty = "1 day", jupyterlab = "2026-05-02T00:00:00Z", notebook = "2026-05-02T00:00:00Z" }
 
 [tool.ruff]
 line-length = 99
@@ -96,11 +98,8 @@ lint.flake8-tidy-imports.banned-api.spglib.msg = "spgrep uses moyopy as its symm
 [tool.pyproject-fmt]
 max_supported_python = "3.14"
 
-[tool.mypy]
-exclude = [
-  "docs",
-]
-warn_no_return = false
+[tool.ty]
+src.exclude = [ "docs" ]
 
 [tool.pytest]
 ini_options.testpaths = [ "tests" ]

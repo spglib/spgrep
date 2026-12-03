@@ -8,6 +8,7 @@ import numpy as np
 
 from spgrep._constants import ATOL
 from spgrep.utils import (
+    NDArray3D,
     NDArrayBool,
     NDArrayComplex,
     NDArrayFloat,
@@ -37,7 +38,7 @@ def get_cayley_table(
 
     rotations_int = np.around(rotations).astype(int).reshape(order, 9).tolist()
     operation_indices: dict[tuple[tuple[int, ...], int], int] = {}
-    for i, (rotation, time_reversal) in enumerate(zip(rotations_int, time_reversals)):
+    for i, (rotation, time_reversal) in enumerate(zip(rotations_int, time_reversals.tolist())):
         operation_indices.setdefault((tuple(rotation), time_reversal), i)
 
     products = rotations[:, None] @ rotations[None, :]
@@ -240,7 +241,7 @@ def get_little_group_of_pm_k(
 
 
 def check_cocycle_condition(
-    rotations: NDArrayInt,
+    rotations: NDArray3D[np.int_],
     factor_system: NDArrayComplex,
 ) -> bool:
     """Return true if given factor system satisfies the cocycle condition."""

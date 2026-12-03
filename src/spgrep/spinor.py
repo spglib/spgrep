@@ -10,7 +10,7 @@ from spgrep._constants import ATOL, MAX_NUM_RANDOM_GENERATIONS, RTOL
 from spgrep.symmetry.context import CrystalFrame
 from spgrep.symmetry.enumerate import enumerate_unitary_irreps
 from spgrep.symmetry.group import get_cayley_table, get_factor_system_from_little_group
-from spgrep.utils import NDArrayComplex, NDArrayFloat, NDArrayInt
+from spgrep.utils import NDArray3D, NDArrayComplex, NDArrayFloat, NDArrayInt
 
 
 def enumerate_spinor_small_representations(
@@ -133,7 +133,9 @@ def get_spinor_factor_system(
 
     # Assign a SU(2) rotation for each O(3) operation
     unitary_rotations = np.zeros((order, 2, 2), dtype=np.complex128)
-    cart_rotations = CrystalFrame.from_lattice(lattice).rotation_to_cartesian(rotations)
+    cart_rotations: NDArray3D[np.float64] = CrystalFrame.from_lattice(
+        lattice
+    ).rotation_to_cartesian(rotations)
     for i, cart_rotation in enumerate(cart_rotations):
         unitary_rotations[i] = _spinor_rotation_from_cartesian(cart_rotation)
 
@@ -205,6 +207,7 @@ def get_rotation_angle_and_axis(cart_rotation: NDArrayFloat) -> tuple[float, NDA
                     if cart_axis[j] < 0:
                         cart_axis *= -1
                     break
+        assert cart_axis is not None  # A proper rotation has a unit eigenvalue.
     else:
         nondiag = np.array(
             [

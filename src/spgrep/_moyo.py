@@ -11,14 +11,15 @@ from moyopy import (
     MoyoNonCollinearMagneticDataset,
     NonCollinearMagneticCell,
 )
+from numpy.typing import ArrayLike
 
 from spgrep.utils import NDArrayFloat, NDArrayInt
 
 
 def search_symmetry(
-    lattice: NDArrayFloat,
-    positions: NDArrayFloat,
-    numbers: NDArrayInt,
+    lattice: ArrayLike,
+    positions: ArrayLike,
+    numbers: ArrayLike,
     magmoms: NDArrayFloat | None = None,
     symprec: float = 1e-5,
 ) -> tuple[NDArrayInt, NDArrayFloat, NDArrayInt | None, NDArrayFloat]:

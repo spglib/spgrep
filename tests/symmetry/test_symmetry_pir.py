@@ -10,9 +10,9 @@ from spgrep.symmetry.group import (
     get_little_group_of_pm_k,
 )
 from spgrep.utils import (
-    NDArrayComplex,
+    NDArray2D,
+    NDArray3D,
     NDArrayFloat,
-    NDArrayInt,
     get_symmetry_from_hall_number,
     ndarray2d_to_integer_tuple,
 )
@@ -37,10 +37,10 @@ def test_physically_irreducible_representation(request, fixture_name, num_expect
 
 
 def check_spacegroup_pir(
-    little_rotations: NDArrayInt,
-    little_translations: NDArrayFloat,
+    little_rotations: NDArray3D[np.int_],
+    little_translations: NDArray2D[np.float64],
     kpoint: NDArrayFloat,
-    rep: NDArrayComplex,
+    rep: NDArray3D[np.float64],
     indicator: int,
     rtol: float = 1e-5,
 ) -> bool:

@@ -5,7 +5,7 @@ from warnings import warn
 import numpy as np
 
 from spgrep._constants import MAX_NUM_RANDOM_GENERATIONS, RTOL
-from spgrep.utils import NDArrayComplex, NDArrayFloat
+from spgrep.utils import NDArrayComplex
 
 from .irreps import is_equivalent_irrep
 
@@ -126,8 +126,9 @@ def _get_irreps_from_matrix(
 
     # eigh sorts eigenvalues, so only the latest eigenspace can match.
     # Compare with its first eigenvalue, not the preceding eigenvalue.
-    eigenspaces: list[(float, list[NDArrayFloat])] = []  # type: ignore
-    for eigval, eigvec in zip(eigvals, eigvecs.T):
+    eigenspaces: list[tuple[np.float64, list[NDArrayComplex]]] = []
+    for i, eigval in enumerate(eigvals.flat):
+        eigvec = eigvecs[:, i]
         if eigenspaces and np.isclose(eigval, eigenspaces[-1][0], rtol=rtol):
             eigenspaces[-1][1].append(eigvec)
         else:
@@ -136,7 +137,7 @@ def _get_irreps_from_matrix(
     order = reg.shape[0]
     reg_flat = reg.reshape(order, -1)
     irreps: list[NDArrayComplex] = []
-    characters: list[NDArrayFloat] = []
+    characters: list[NDArrayComplex] = []
     for eigval, list_eigvecs in eigenspaces:
         # QR decomposition of column-wise vectors gives Gram-Schmidt orthonormalized vectors in column wise.
         transformation = np.linalg.qr(np.transpose(list_eigvecs))[0]

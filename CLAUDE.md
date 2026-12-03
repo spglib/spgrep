@@ -15,7 +15,7 @@ The project uses `uv` for environment management and `prek` (a pre-commit reimpl
 ```shell
 mise run install     # uv sync --all-extras
 mise run test        # uv run pytest -v
-mise run prek        # prek run --all-files (ruff-format, ruff, mypy, uv-lock, ...)
+mise run prek        # prek run --all-files (ruff-format, ruff, ty, uv-lock, ...)
 mise run docs        # Generate notebook pages and serve with Zensical
 mise run docs-build  # Generate pages and run a strict Zensical build
 ```
@@ -27,7 +27,7 @@ uv sync --all-extras
 uv run pytest -v
 uv run pytest tests/test_core.py::test_get_spacegroup_irreps -v   # single test
 uv run pytest -v --cov=spgrep --cov-report=xml tests/             # CI invocation
-prek run --all-files                                              # lint + format + mypy
+prek run --all-files                                              # lint + format + ty
 ```
 
 CI (`.github/workflows/testing.yml`) runs the matrix over Python 3.11/3.12/3.13 and a separate strict Zensical docs build. `scripts/prepare_docs.py` renders saved notebook outputs without executing cells. Pushes to `main` publish `site/` to `gh-pages`.
@@ -92,6 +92,6 @@ Tests in `tests/` mirror the source layout (`tests/rep/`, `tests/symmetry/`, top
 - All public APIs use `from __future__ import annotations` and NumPy-style docstrings; the array-shape conventions in those docstrings are load-bearing (they document index semantics callers rely on).
 - The `_constants.MAX_NUM_RANDOM_GENERATIONS` retry knob exists because the `"random"` method can statistically fail; honor it rather than introducing infinite loops.
 - Ruff is configured with `line-length = 99` and selects `E`, `F`, `I`, `UP`. `D2xx` pydocstyle rules listed in `[tool.ruff.lint.extend-ignore]` are intentionally disabled — do not re-enable them piecemeal.
-- mypy excludes `docs/` and sets `warn_no_return = false`.
+- Run `uv run --locked --all-extras ty check` to type-check the project. ty excludes `docs/`.
 - `docs/changelog.md` follows [Keep a Changelog 1.1.0](https://keepachangelog.com/en/1.1.0/). User-visible changes go under `## [Unreleased]` in a categorized subsection (`### Added`, `### Changed`, `### Deprecated`, `### Removed`, `### Fixed`, `### Security`); the section is dated and renamed at release time. Historical `v0.x` entries predate the format and are left as flat bullet lists.
 - Co-representation conventions (`src/spgrep/corep.py`, `docs/formulation/irreps/corep.md`): for `a ∈ Da_0` anti-linear, the multiplication law is `Γ(a) · Γ(u)^* = ω(a,u) · Γ(a·u)`. When constructing the extension from a unitary irrep `Γ` of `D` to a co-rep of `M`, the right operand must be complex-conjugated (`@ np.conj(...)`). Factor systems spgrep builds have `|ω| = 1`, so `1/ω = conj(ω)` — the prefactor `np.conj(factor_system[a0_idx, xsg_indices])` depends on this.

@@ -44,6 +44,9 @@ jobs:
     - name: Test with pytest
       run: |
         uv run pytest -v --cov=spgrep --cov-report=xml tests/
+    - name: Type check with ty
+      if: ${{ matrix.python-version == env.PYTHON_VERSION }}
+      run: uv run --locked --all-extras ty check
     - name: Upload coverage to Codecov
       if: matrix.python-version == ${{ env.PYTHON_VERSION }}
       uses: codecov/codecov-action@303a32d7a59b442fa8d48b6a1cc6825c09c847a5 # v7
