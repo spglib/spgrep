@@ -2,9 +2,12 @@ from __future__ import annotations
 
 import numpy as np
 import pytest
+from moyopy import HallSymbolEntry
 
-from spgrep.rep.irreps import project_to_irrep
+from spgrep._constants import ATOL
+from spgrep.rep.irreps import is_unique_irreps, project_to_irrep
 from spgrep.rep.representation import get_character, is_representation, is_unitary
+from spgrep.spinor import enumerate_spinor_small_representations, get_spinor_factor_system
 from spgrep.symmetry.enumerate import enumerate_small_representations, enumerate_unitary_irreps
 from spgrep.symmetry.group import (
     check_cocycle_condition,
@@ -12,9 +15,15 @@ from spgrep.symmetry.group import (
     get_factor_system_from_little_group,
     get_little_group,
 )
+from spgrep.symmetry.pointgroup import pg_dataset
 from spgrep.symmetry.representation import (
     check_spacegroup_representation,
     get_regular_representation,
+)
+from spgrep.symmetry.transform import (
+    get_primitive_transformation_matrix,
+    transform_symmetry_and_kpoint,
+    unique_primitive_symmetry,
 )
 from spgrep.utils import get_symmetry_from_hall_number
 
@@ -124,6 +133,81 @@ def test_small_representation_with_origin_shift(hall_number, kpoint, method, ori
         )
 
 
+@pytest.mark.parametrize("method", ["Neto", "random"])
+@pytest.mark.parametrize("pg_symbol", list(pg_dataset))
+def test_number_of_pointgroup_spinor_irreps(pg_symbol, method):
+    for idx, setting in enumerate(pg_dataset[pg_symbol]):
+        rotations = np.array(setting)
+        irreps, factor_system, _ = enumerate_spinor_small_representations(
+            _get_invariant_lattice(rotations), rotations, method=method
+        )
+        _assert_all_irreps(irreps, rotations, factor_system, f"{pg_symbol=}, {idx=}")
+
+
+@pytest.fixture(scope="module")
+def nonsymmorphic_groups():
+    """Return primitive operations of one setting for each nonsymmorphic space-group type."""
+    hall_numbers = {}
+    for hall_number in range(1, 531):
+        hall_numbers.setdefault(HallSymbolEntry(hall_number).number, hall_number)
+
+    groups = {}
+    for hall_number in hall_numbers.values():
+        rotations, translations, _ = transform_symmetry_and_kpoint(
+            get_primitive_transformation_matrix(hall_number),
+            *get_symmetry_from_hall_number(hall_number),
+            np.zeros(3),
+        )
+        rotations, translations, _ = unique_primitive_symmetry(rotations, translations)
+        # The first setting of a symmorphic type has its origin at a site with full symmetry
+        if not np.allclose(translations, 0):
+            groups[hall_number] = (rotations, translations)
+
+    assert len(groups) == 230 - 73  # 73 symmorphic types
+    return groups
+
+
+@pytest.mark.parametrize("method", ["Neto", "random"])
+@pytest.mark.parametrize("spinor", [False, True])
+@pytest.mark.parametrize(
+    "kpoint",
+    [
+        [1 / 2, 0, 0],
+        [0, 1 / 2, 0],
+        [0, 0, 1 / 2],
+        [0, 1 / 2, 1 / 2],
+        [1 / 2, 0, 1 / 2],
+        [1 / 2, 1 / 2, 0],
+        [1 / 2, 1 / 2, 1 / 2],
+        [1 / 4, 1 / 4, 1 / 4],  # P point for cI
+        [1 / 3, 1 / 3, 1 / 2],  # H point for hP
+        [1 / 4, 1 / 2, 3 / 4],  # W point for cF
+    ],
+)
+def test_number_of_nonsymmorphic_small_representations(
+    kpoint, spinor, method, nonsymmorphic_groups
+):
+    kpoint = np.array(kpoint)
+    for hall_number, (rotations, translations) in nonsymmorphic_groups.items():
+        little_rotations, little_translations, _ = get_little_group(
+            rotations, translations, kpoint
+        )
+        factor_system = get_factor_system_from_little_group(
+            little_rotations, little_translations, kpoint
+        )
+        if spinor:
+            lattice = _get_invariant_lattice(rotations)
+            factor_system = factor_system * get_spinor_factor_system(lattice, little_rotations)[0]
+            irreps, _, _ = enumerate_spinor_small_representations(
+                lattice, little_rotations, little_translations, kpoint, method=method
+            )
+        else:
+            irreps, _ = enumerate_small_representations(
+                little_rotations, little_translations, kpoint, method=method
+            )
+        _assert_all_irreps(irreps, little_rotations, factor_system, f"{hall_number=}")
+
+
 def test_frobenius_schur_indicator(C4):
     _, indicators = enumerate_unitary_irreps(C4)
     assert sorted(indicators) == [0, 0, 1, 1]
@@ -142,3 +226,29 @@ def test_project_to_irrep(C3v):
             assert np.allclose(np.linalg.norm(basis, axis=1), 1)
 
     assert count == sum(irrep.shape[1] for irrep in irreps)
+
+
+def _assert_all_irreps(irreps, rotations, factor_system, label):
+    """Check that ``irreps`` has every projective irrep with ``factor_system`` exactly once."""
+    count = _count_projective_irreps(get_cayley_table(rotations), factor_system)
+    assert len(irreps) == count, label
+    assert sum(irrep.shape[1] ** 2 for irrep in irreps) == len(rotations), label
+    assert is_unique_irreps(irreps), label
+
+
+def _count_projective_irreps(table, factor_system):
+    r"""Count projective irreps without constructing them.
+
+    The number of projective irreps with factor system $\omega$ is that of $\omega$-regular
+    conjugacy classes, $\frac{1}{|G|} \sum_{gh=hg} \omega(g, h) / \omega(h, g)$.
+    """
+    commute = table == table.T
+    count = np.sum((factor_system / factor_system.T)[commute]) / len(table)
+    assert np.isclose(count, np.around(count.real), atol=ATOL)
+    return int(np.around(count.real))
+
+
+def _get_invariant_lattice(rotations):
+    """Return row-wise basis vectors for which ``rotations`` are orthogonal."""
+    metric = np.array([[1.0, 0.1, 0.2], [0.1, 1.3, 0.15], [0.2, 0.15, 1.7]])
+    return np.linalg.cholesky(np.mean([r.T @ metric @ r for r in rotations], axis=0))
